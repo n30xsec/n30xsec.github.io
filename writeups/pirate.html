@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head><base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pirate - n30xsec</title>
+<link rel="icon" type="image/svg+xml" href="assets/icons/n30xsec.svg?v=2">
+<meta name="robots" content="noindex">
+<meta name="description" content="Pirate, a hard Hack The Box machine: pre-created machine accounts with default passwords, gMSA dumping, NTLM coercion with LDAP relay, Shadow Credentials and RBCD up to SPN hijacking for Domain Admin.">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/journal.css">
+<script type="module" src="js/journal.js"></script>
+</head>
+<body data-page="writeup">
+  <article class="report" lang="en" data-original-language="en">
+    <a class="back" href="writeups/">Writeups</a>
+    
+    <div class="writeup-header">
+          <div class="writeup-title-container">
+            <div>
+              <h1 class="writeup-title">Pirate</h1>
+
+              <div class="writeup-meta">
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <rect
+                      x="3"
+                      y="4"
+                      width="18"
+                      height="18"
+                      rx="2"
+                      ry="2"
+                    ></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <time datetime="2026-08-17">August 17, 2026</time>
+                </div>
+
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span>21 min read</span>
+                </div>
+
+                <div class="meta-item">
+                  <span class="difficulty hard">Hard</span>
+                </div>
+
+                <div class="meta-item">
+                  <img src="assets/icons/htb-icon.svg" alt="Hack The Box" />
+                  <span>Hack The Box</span>
+                </div>
+              </div>
+
+              <div class="writeup-tags">
+                <span class="writeup-tag">Windows</span>
+                <span class="writeup-tag">Active Directory</span>
+                <span class="writeup-tag">Kerberos</span>
+                <span class="writeup-tag">gMSA</span>
+                <span class="writeup-tag">NTLM Relay</span>
+                <span class="writeup-tag">RBCD</span>
+                <span class="writeup-tag">Shadow Credentials</span>
+                <span class="writeup-tag">SPN Hijacking</span>
+              </div>
+            </div>
+
+            <img src="assets/images/writeups/pirate/pirate.png" alt="Pirate" class="machine-logo" />
+          </div>
+        </div>
+
+        <!-- Contenido del Write-up -->
+        <div class="writeup-content">
+<h2 id="recon">Reconnaissance</h2>
+<p>Pirate is a Windows domain with a single DC01. We start with credentials for a pentest user:</p>
+<pre data-language="text"><code>pentest / p3nt3st2025!&amp;</code></pre>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/01.png" alt="nmap against DC01: DNS, IIS on 80, Kerberos, LDAP and SMB." width="1285" height="955" loading="lazy" decoding="async"></figure>
+<p>We enumerate with <code>nxc</code>: DC01 runs Windows Server 2019, domain <code>pirate.htb</code>, SMB signing on and LDAP without signing.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/02.png" alt="nxc smb: DC01, pirate.htb, SMB signing enabled." width="1796" height="162" loading="lazy" decoding="async"></figure>
+<p>The IIS on port 80 catches my eye:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/03.png" alt="The default IIS page." width="1710" height="873" loading="lazy" decoding="async"></figure>
+<p>And we check SMB with the credentials we have:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/04.png" alt="SMB shares accessible as pentest." width="765" height="375" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/05.png" alt="smbmap with per-share permissions." width="1108" height="591" loading="lazy" decoding="async"></figure>
+<p>Nothing out of the ordinary.</p>
+
+<h2 id="ad">Enumerating Active Directory</h2>
+<p>We dump the domain with <code>ldapdomaindump</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/06.png" alt="ldapdomaindump finished." width="878" height="232" loading="lazy" decoding="async"></figure>
+<p>Users and computers come out, and one detail stands out: <code>a.white_adm</code> has <code>TRUSTED_TO_AUTH_FOR_DELEGATION</code>, i.e. delegation is configured.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/07.png" alt="Domain users: j.sparrow, pentest..." width="1902" height="400" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/08.png" alt="Computer accounts: gMSA_ADFS_prod$, gMSA_ADCS_prod$, EXCH01$..." width="1905" height="343" loading="lazy" decoding="async"></figure>
+<p>There are more hosts in play. We sync the clock (Kerberos is strict about skew) and run BloodHound:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/09.png" alt="Time sync against the DC with ntpd." width="1180" height="230" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/10.png" alt="bloodhound-python: TGT fails on clock skew, falls back to NTLM." width="970" height="150" loading="lazy" decoding="async"></figure>
+<p>The graph shows the domain computers again:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/11.png" alt="MS01, EXCH01, WEB01 and DC01 nodes." width="1081" height="585" loading="lazy" decoding="async"></figure>
+<p>And a path appears: <code>a.white</code> can change <code>a.white_adm</code>'s password (<em>ForceChangePassword</em>)...</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/12.png" alt="ForceChangePassword from a.white over a.white_adm." width="780" height="673" loading="lazy" decoding="async"></figure>
+<p>...and <code>a.white_adm</code> has delegation (<code>AllowedToDelegate</code>) towards WEB01:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/13.png" alt="AllowedToDelegate: a.white_adm to WEB01." width="881" height="301" loading="lazy" decoding="async"></figure>
+
+<h2 id="roast">AS-REP and Kerberoasting</h2>
+<p>First we pull the user list from the dump:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/14.png" alt="jq: sAMAccountName list into the users file." width="955" height="140" loading="lazy" decoding="async"></figure>
+<p>We try AS-REP Roasting:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/15.png" alt="GetNPUsers: no user without preauth." width="1331" height="280" loading="lazy" decoding="async"></figure>
+<p>Then Kerberoasting - and here something shows up: an account with an SPN and constrained delegation.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/16.png" alt="GetUserSPNs: ADFS/a.white SPN with constrained delegation." width="1381" height="302" loading="lazy" decoding="async"></figure>
+<p>Requesting the TGS taught us something important: turn off automatic NTP (<code>timedatectl set-ntp off</code>) before fixing the clock by hand, or it reverts. Even so, the ticket gave us nothing useful.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/17.png" alt="Clock fix with rdate/net time, then the TGS request." width="1920" height="602" loading="lazy" decoding="async"></figure>
+<p>We keep enumerating before launching more attacks: the DC's LDAP is not signed, which will matter later for coercion + relay.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/18.png" alt="LDAP signing: None." width="1657" height="132" loading="lazy" decoding="async"></figure>
+
+<h2 id="pre2k">Pre-Windows 2000 accounts with default passwords</h2>
+<p>Two computers stand out:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/19.png" alt="EXCH01$ and MS01$ have PASSWD_NOTREQD." width="1900" height="57" loading="lazy" decoding="async"></figure>
+<p>The <code>PASSWD_NOTREQD</code> flag means the account does not require a password, or accepts a blank one:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/20.png" alt="What PASSWD_NOTREQD means." width="691" height="465" loading="lazy" decoding="async"></figure>
+<p>It is suspicious because it usually shows up on pre-created machines from the <em>Pre-Windows 2000 Compatible Access</em> group, where the password is often the machine name in lowercase. We check over LDAP:</p>
+<pre data-language="bash"><code>ldapsearch -x -H ldap://pirate.htb -D "pentest@pirate.htb" -w 'p3nt3st2025!&amp;' -b "DC=pirate,DC=htb" "(&amp;(objectClass=user)(userAccountControl=4128))" sAMAccountName description</code></pre>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/21.png" alt="ldapsearch filtering on userAccountControl=4128." width="1660" height="407" loading="lazy" decoding="async"></figure>
+<p>Or directly with <code>nxc</code> and its <em>pre2k</em> module:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/22.png" alt="The pre2k module in nxc." width="1848" height="215" loading="lazy" decoding="async"></figure>
+<p>It works: <code>MS01$ / &lt;redacted&gt;</code> and <code>EXCH01$ / &lt;redacted&gt;</code>. It even hands us TGTs as those machines:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/23.png" alt="SMB auth as MS01$ and EXCH01$ with the default passwords." width="1672" height="223" loading="lazy" decoding="async"></figure>
+<p>The fact that the passwords were never changed fits: the DC never established trust with those machines.</p>
+
+<h2 id="gmsa">gMSA: reading service account passwords</h2>
+<p>With a machine account in hand we look further. <code>GMSA_ADCS_prod$</code> belongs to <em>Domain Secure Servers</em> and <em>Remote Management Users</em>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/24.png" alt="GMSA_ADCS_prod$ in Domain Secure Servers." width="1101" height="338" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/25.png" alt="GMSA_ADCS_prod$ in Remote Management Users (and GMSA_ADFS_prod$)." width="1153" height="516" loading="lazy" decoding="async"></figure>
+<p>We set up Kerberos and request a TGT as MS01$, exactly what the gMSA dump needs:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/26.png" alt="krb5.conf with default_realm PIRATE.HTB." width="437" height="330" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/27.png" alt="klist: MS01$ TGT in the cache." width="1295" height="758" loading="lazy" decoding="async"></figure>
+<p>With <code>gMsADumper</code> and that TGT we dump the gMSA's NTLM password and AES256 key:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/28.png" alt="gMsADumper: NTLM hash and AES256 of gMSA_ADCS_prod$." width="1330" height="373" loading="lazy" decoding="async"></figure>
+<blockquote><p><strong>NOTE:</strong> whenever we set up a new realm, check this. <code>dns_canonicalize_hostname = false</code> (together with <code>rdns = false</code>) stops Kerberos from taking the hostname we pass and "canonicalizing" it with a forward lookup to an IP and a reverse lookup (PTR) of that IP to rewrite it; that way it uses the hostname exactly as given (<code>dc01.pirate.htb</code>) to build the SPN (<code>ldap/dc01.pirate.htb</code>), without depending on the PTR existing. The IP for connecting still comes from <code>/etc/hosts</code>.</p></blockquote>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/29.png" alt="krb5.conf with rdns and dns_canonicalize_hostname set to false." width="380" height="107" loading="lazy" decoding="async"></figure>
+<p>We jot down everything we have so far:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/30.png" alt="credentials: pentest, MS01$, EXCH01$ and gMSA_ADCS_prod$." width="1760" height="485" loading="lazy" decoding="async"></figure>
+
+<h2 id="pivot">Access to WEB01 and pivoting</h2>
+<p>We get in over WinRM with the gMSA:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/31.png" alt="evil-winrm as pirate\gmsa_adcs_prod$." width="561" height="166" loading="lazy" decoding="async"></figure>
+<p>Enumerating interfaces reveals a second, internal network:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/32.png" alt="Host network config with an interface into 192.168.100.0/24." width="720" height="637" loading="lazy" decoding="async"></figure>
+<p>We resolve hosts there and WEB01 becomes the next target:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/33.png" alt="WEB01 resolves to 192.168.100.2." width="651" height="152" loading="lazy" decoding="async"></figure>
+<p>We upload ligolo to pivot:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/34.png" alt="ligolo agent connecting from the victim." width="912" height="937" loading="lazy" decoding="async"></figure>
+
+<h2 id="relay">Coercion and LDAP relay</h2>
+<p>Since LDAP is not signed, we force WEB01 to authenticate to us and relay that authentication to DC01. First we try <code>all</code> to see which pipes work; PetitPotam gets the coercion:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/35.png" alt="PetitPotam coerces WEB01 against us; ntlmrelayx listens." width="1192" height="701" loading="lazy" decoding="async"></figure>
+<p>We run <code>ntlmrelayx</code> with <code>--interactive</code> to get an LDAP shell:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/36.png" alt="ntlmrelayx --interactive." width="777" height="52" loading="lazy" decoding="async"></figure>
+<p>And an LDAP shell opens as the WEB01$ machine account on localhost:11000:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/37.png" alt="Started interactive Ldap shell via TCP on 127.0.0.1:11000 as PIRATE/WEB01$." width="1142" height="50" loading="lazy" decoding="async"></figure>
+<p>We connect with <code>nc</code>; it has its own commands to attack domain objects:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/38.png" alt="Shell help: add_computer, set_rbcd, set_shadow_creds..." width="1787" height="698" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/39.png" alt="whoami: PIRATE\WEB01$." width="272" height="176" loading="lazy" decoding="async"></figure>
+<p>What is being WEB01$ good for? A lot: we can escalate inside WEB01 with RBCD and Shadow Credentials against ourselves.</p>
+
+<h2 id="rbcd">Shadow Credentials and RBCD on WEB01</h2>
+<p>First the RBCD: WEB01 trusts WEB01 to act on its behalf:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/40.png" alt="set_rbcd WEB01$ WEB01$: delegation rights modified." width="600" height="202" loading="lazy" decoding="async"></figure>
+<p>Then a Shadow Credential, which gives us a certificate and key for the machine itself:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/41.png" alt="set_shadow_creds: PFX saved." width="778" height="206" loading="lazy" decoding="async"></figure>
+<p>With the PFX we request a TGT for WEB01:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/42.png" alt="gettgtpkinit with the certificate." width="1507" height="240" loading="lazy" decoding="async"></figure>
+<p>And from the AS-REP key we derive its NT hash:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/43.png" alt="getnthash from the TGT." width="1858" height="327" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/44.png" alt="Validating WEB01$'s hash with nxc." width="1671" height="205" loading="lazy" decoding="async"></figure>
+<p>Finally we abuse the RBCD to get a TGS as Administrator inside WEB01:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/45.png" alt="getST impersonating administrator." width="1328" height="532" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/46.png" alt="psexec as Administrator on WEB01 (SYSTEM)." width="962" height="628" loading="lazy" decoding="async"></figure>
+<p>We are administrators - but inside WEB01.</p>
+
+<h2 id="creds">Credentials in memory</h2>
+<p>Since we are SYSTEM on WEB01, we upload mimikatz to see what memory holds. psexec would not let us upload the binary directly, so we push it with Impacket's <code>smbclient.py</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/47.png" alt="C:\Users with a.white's folder." width="713" height="452" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/48.png" alt="smbclient.py against WEB01 as web01$." width="787" height="588" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/49.png" alt="put mimikatz.exe into C$." width="722" height="293" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/50.png" alt="(repeated capture of the same put)." width="722" height="293" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/51.png" alt="C:\Temp with mimikatz uploaded from psexec." width="720" height="435" loading="lazy" decoding="async"></figure>
+<p>Dumping credentials from memory:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/52.png" alt="mimikatz sekurlsa::logonpasswords: a.white's hash." width="1013" height="811" loading="lazy" decoding="async"></figure>
+<p>We have <code>a.white</code>'s hash. So what? Remember: <code>a.white</code> can change <code>a.white_adm</code>'s password.</p>
+
+<h2 id="spn">SPN hijacking: from a.white to Domain Admin</h2>
+<p>And <code>a.white_adm</code> holds these privileges: <strong>WriteSPN</strong> over DC01 and WEB01:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/53.png" alt="a.white_adm with WriteSPN over DC01 and WEB01." width="1302" height="693" loading="lazy" decoding="async"></figure>
+<p>Plus RBCD over WEB01 (AllowedToDelegate):</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/54.png" alt="a.white_adm: AllowedToDelegate to WEB01." width="1221" height="412" loading="lazy" decoding="async"></figure>
+<p>The idea: we have RBCD over a service on WEB01 (yet to be discovered). If we find that SPN, we can write it onto DC01 (WriteSPN), request a TGS as Administrator and switch the service to CIFS on DC01. Since both are signed with the DC's key, that escalates us on the DC itself.</p>
+<p>We confirm the RBCD on WEB01 and its SPNs:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/55.png" alt="msDS-AllowedToActOnBehalfOfOtherIdentity on WEB01." width="1906" height="185" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/56.png" alt="WEB01$ SPNs: HTTP/WEB01 among them." width="1866" height="167" loading="lazy" decoding="async"></figure>
+<p>And <code>a.white_adm</code>'s attributes (member of IT, delegation to HTTP/WEB01...):</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/57.png" alt="a.white_adm attributes." width="1920" height="345" loading="lazy" decoding="async"></figure>
+<p>We start by changing <code>a.white_adm</code>'s password with a.white's hash:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/58.png" alt="Password change and validation for a.white_adm." width="1432" height="283" loading="lazy" decoding="async"></figure>
+<p>Now we move the SPN. Remember that <code>set</code> in bloodyAD replaces what exists, so first we read DC01's current SPNs:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/59.png" alt="DC01$ SPNs." width="1920" height="332" loading="lazy" decoding="async"></figure>
+<p>And WEB01$'s:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/60.png" alt="WEB01$ SPNs (same as before)." width="1917" height="210" loading="lazy" decoding="async"></figure>
+<p>First we remove the SPN we want from WEB01, rewriting the rest unchanged:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/61.png" alt="set servicePrincipalName on WEB01$ without HTTP/WEB01." width="1902" height="167" loading="lazy" decoding="async"></figure>
+<p>Then we write it onto DC01:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/62.png" alt="set servicePrincipalName on DC01$ adding HTTP/WEB01." width="1918" height="281" loading="lazy" decoding="async"></figure>
+<p>We request the TGS for <code>HTTP/WEB01</code> but switch the service to CIFS/DC01:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/63.png" alt="getST with -spn HTTP/WEB01, -impersonate Administrator and -altservice CIFS/DC01." width="1403" height="242" loading="lazy" decoding="async"></figure>
+<p>And with that TGS we psexec into the DC:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/64.png" alt="psexec against DC01 with Administrator's ccache." width="800" height="501" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/65.png" alt="Hack The Box confirming Pirate is solved." width="887" height="513" loading="lazy" decoding="async"></figure>
+
+        </div>
+  </article>
+</body>
+</html>

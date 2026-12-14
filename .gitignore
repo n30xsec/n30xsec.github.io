@@ -1,0 +1,47 @@
+# Local-only workspaces
+rediseño/
+private/
+.git/
+
+*.md
+
+# Keys, credentials and secrets (never publish)
+*.asc
+*.gpg
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+.env
+.env.*
+*.secret
+*credentials*
+*password*
+*.kdbx
+*.sqlite
+*.sqlite3
+*.db
+*.bak
+*.old
+*.orig
+*.log
+
+# Archives and backups
+*.zip
+*.tar
+*.tar.*
+*.tgz
+*.7z
+*.rar
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Tooling
+node_modules/
+__pycache__/
+.venv/
+venv/

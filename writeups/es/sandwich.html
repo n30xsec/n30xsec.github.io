@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head><base href="../../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandwich - n30xsec</title>
+<link rel="icon" type="image/svg+xml" href="assets/icons/n30xsec.svg?v=2">
+<meta name="robots" content="noindex">
+<meta name="description" content="Sandwich, a Vulnyx machine: predictable UUID v1 password reset tokens, a sandwich attack for account takeover, and chvt abuse for root.">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/journal.css">
+<script type="module" src="js/journal.js"></script>
+</head>
+<body data-page="writeup">
+  <article class="report" lang="es" data-original-language="es">
+    <a class="back" href="writeups/">Writeups</a>
+    
+    <div class="writeup-header">
+          <div class="writeup-title-container">
+            <div>
+              <h1 class="writeup-title">Sandwich</h1>
+
+              <div class="writeup-meta">
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <rect
+                      x="3"
+                      y="4"
+                      width="18"
+                      height="18"
+                      rx="2"
+                      ry="2"
+                    ></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <time datetime="2025-09-03">septiembre 3, 2025</time>
+                </div>
+
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span>16 min de lectura</span>
+                </div>
+
+                <div class="meta-item">
+                  <span class="difficulty medium">Medium</span>
+                </div>
+
+                <div class="meta-item">
+                  <img src="assets/icons/vulnyx.png" alt="" class="platform-logo" />
+                  <span>Vulnyx</span>
+                </div>
+              </div>
+
+              <div class="writeup-tags">
+                <span class="writeup-tag">Linux</span>
+                <span class="writeup-tag">Vulnyx</span>
+                <span class="writeup-tag">UUID v1</span>
+                <span class="writeup-tag">Password Reset</span>
+                <span class="writeup-tag">Webmail</span>
+                <span class="writeup-tag">chvt</span>
+                <span class="writeup-tag">Privilege Escalation</span>
+              </div>
+            </div>
+
+            <img src="assets/images/writeups/sandwich/sandwich.png" alt="Sandwich" class="machine-logo" />
+          </div>
+        </div>
+
+        <!-- Contenido del Write-up -->
+        <div class="writeup-content">
+<h2 id="recon">Reconocimiento</h2>
+<p>Sandwich es una máquina de Vulnyx, así que primero la localizamos en la red local:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/01.png" alt="Starting arp-scan 1.10.0 wtth 256 hosts (https: //glthub com/royhills/arp-scan)" width="1071" height="379" loading="lazy" decoding="async"></figure>
+<p>Expone SSH y una web:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/02.png" alt="Starting Nmap 7.94SVN ( https://nmap.org ) at 2025-09-03 23:19 EDT" width="1172" height="587" loading="lazy" decoding="async"></figure>
+<p>El sitio es <code>sandwich.nyx</code>, una app pequeña con temática de correo:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/03.png" alt="http://sandwich.nyx 200 OK Apache2.4.62, CookiesPHPSESSID, CountryRESERVEDZZ, HT" width="1901" height="151" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/04.png" alt="Select the type of bread, ingredients, and toppings for a unique flavor." width="1917" height="978" loading="lazy" decoding="async"></figure>
+<p>Hay registro, pero está restringido:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/05.png" alt="test@test.com" width="785" height="454" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/06.png" alt="Registration is allowed only for" width="641" height="661" loading="lazy" decoding="async"></figure>
+<p>Esa restricción ya es útil: los errores dicen si un email existe. "Email is not recognized" y "No user found with that email" son respuestas distintas, así que tenemos un oráculo de usuarios:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/07.png" alt="test@sandwich.nyx" width="508" height="191" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/08.png" alt="Email is not recognized in the" width="686" height="323" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/09.png" alt="No user found with that email in" width="588" height="449" loading="lazy" decoding="async"></figure>
+
+<h2 id="webmail">El webmail</h2>
+<p>El fuzzing de directorios y vhosts encuentra un portal de webmail, donde las cuentas son del tipo <code>usuario@sandwich.nyx</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/10.png" alt="gobuster dir -u http://sandwich.nyx/ -w /usr/share/SecLists/Discovery/Web-Content/direct" width="1514" height="629" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/11.png" alt="/usr/1lib/python3/dist-packages/wfuzz/__init__.py:34: UserWarning:Pycurl is not compiled a" width="1752" height="328" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/12.png" alt="Don&#x27;t have an account? Register" width="1306" height="901" loading="lazy" decoding="async"></figure>
+<p>Entramos e iniciamos un reset de contraseña, que envía un enlace por correo:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/13.png" alt="Successful registration! Please login now." width="706" height="569" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/14.png" alt="-8 Import bookmarks... JParrot S  Hack The Box J OSINT Services JVuln DB  Privacy and" width="729" height="363" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/15.png" alt="To (e.g., friend@sandwich.nyx):" width="821" height="573" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/16.png" alt="-8 Import bookma Parrot 05 JHack Tl 3 nDB JPrivacy a" width="1140" height="400" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/17.png" alt="gobuster dir -u http://webmail.sandwich.nyx/ -w /usr/share/SecLists/Discovery/Web-Conten" width="1694" height="769" loading="lazy" decoding="async"></figure>
+<p>El correo de reset llega al webmail:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/18.png" alt="O Whole Wheat O Cheese" width="1359" height="777" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/19.png" alt="User-Agent: Mozilla/s.0 (Windows NT 10.0; v:128.) Gecko/20100101 Firefox/128.0" width="873" height="494" loading="lazy" decoding="async"></figure>
+<p>El token de ese enlace es la parte importante:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/20.png" alt="Password reset link has been" width="725" height="591" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/21.png" alt="A password reset request has been made for your account. Please use the following link to" width="1888" height="324" loading="lazy" decoding="async"></figure>
+<p>Mirando la página de reset:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/22.png" alt="CIwuin DB  Priv ity JLeaming" width="983" height="364" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/23.png" alt="-8 Import bookmarks... JParrot 0S  Hack The Box  OSINT Services JVuln DB J Pri" width="661" height="315" loading="lazy" decoding="async"></figure>
+<p>Y leyendo el correo:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/24.png" alt="een made for your account. Please use the following link to reset your passi" width="540" height="187" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/25.png" alt="A password reset request has been made for your account. Please use the following link to" width="982" height="251" loading="lazy" decoding="async"></figure>
+<p>Probamos algo de adivinación de contraseñas contra las cuentas del webmail, pero no sale nada:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/26.png" alt="Hydra v9.4 (c) 2022 by van Hauser/THC &amp; David Maciejak - Please do not use in military or" width="1919" height="219" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/27.png" alt="hydra -1 &#x27;web@sandwich.nyx&#x27; -P /usr/share/wordlists/rockyou.txt webmail.sandwich.nyx htt" width="1919" height="267" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/28.png" alt="/usr/1lib/python3/dist-packages/wfuzz/__init__.py:34: UserWarning:Pycurl is not compiled a" width="1895" height="402" loading="lazy" decoding="async"></figure>
+
+<h2 id="sandwich">El ataque sandwich</h2>
+<p>Los tokens de reset son UUID v1. Un UUID v1 no es aleatorio: lleva incrustado un timestamp de 60 bits (intervalos de 100 ns desde 1582), una secuencia de reloj y un nodo (normalmente la MAC). Si los tokens se generan en secuencia, conocer dos alrededor de un tercero permite reconstruir el del medio.</p>
+<p>Ese es el ataque sandwich: pedir un token para una cuenta que controlamos, luego para la víctima y luego para otra cuenta que controlamos, todo lo más rápido posible. El token de la víctima queda entre los dos que conocemos.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/29.png" alt="identifiers are generated based on time, clock sequence, and the node’s MAC" width="851" height="257" loading="lazy" decoding="async"></figure>
+<p>Hay una herramienta pública que implementa la predicción:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/30.png" alt="Token generado para test3@sandwich.nyx" width="1093" height="696" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/31.png" alt="The Box J OSINT Services JVuln DB JPr a curity JLeamn" width="1480" height="735" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/32.png" alt="web@sandwich.nyx Password Reset Request Dear user," width="1445" height="734" loading="lazy" decoding="async"></figure>
+<p>Conseguimos nuestros dos tokens y se los pasamos a la herramienta:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/33.png" alt="ruby sandwich.rb 519f110a-89aa-11f0-8069-000c2918b34c 51a26684-89aa-11f0-8069-000c2918b3" width="1079" height="139" loading="lazy" decoding="async"></figure>
+<p>Genera UUIDs candidatos y hacemos fuerza bruta contra el endpoint de reset hasta que uno funcione:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/34.png" alt="/usr/1lib/python3/dist-packages/wfuzz/__init__.py:34: UserWarning:Pycurl is not compiled a" width="1919" height="352" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/35.png" alt="You have logged in" width="1128" height="768" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/36.png" alt="suraxddq_tw@sandwich.nyx,White, Ham,Cheese, Lettuce, Tomato , Mayonnaise ,Ketchup , 2" width="1617" height="544" loading="lazy" decoding="async"></figure>
+<p>Después entramos como admin:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/37.png" alt="/usr/1lib/python3/dist-packages/wfuzz/__init__.py:34: UserWarning:Pycurl is not compiled a" width="1919" height="387" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/38.png" alt="You are logged in as: matthygd_x@sandwich.nyx" width="1846" height="505" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/39.png" alt="Trwxrwxrwx 1 root root 9 Mar 24 02:31 .bash_history - /dev/null" width="1301" height="403" loading="lazy" decoding="async"></figure>
+
+<h2 id="users">De admin a una shell</h2>
+<p>El panel de admin expone la lista de usuarios, incluido <code>admin@sandwich.nyx</code> y las demás cuentas:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/40.png" alt="&#x27; VPK1CPKWk Cq9Q8mHVMad &#x27; ;" width="422" height="127" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/41.png" alt="$pass = &#x27;OEf27BLLS5hP4I8WS3QR&#x27;;" width="464" height="180" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/42.png" alt="$2y$10$NqGapE88d/kC.mQbuduoi.Cg/YzfR183AaTEKYGVZpS597eumZZOvm" width="1093" height="360" loading="lazy" decoding="async"></figure>
+<p>Con la lista real de usuarios podemos hacer spraying al webmail, y funciona: una cuenta cae, y su contraseña está reutilizada para SSH:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/43.png" alt="05:42:30 up 4:55, 2 users, load average: 0.00, 0.08, 1.75" width="798" height="147" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/44.png" alt="matthygd_xy@sandwich:/var/www/webmail$ sudo -u root /bin/chvt 20" width="779" height="118" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/45.png" alt="sandwich login: 11104567 (automatic login" width="1232" height="510" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/46.png" alt="ssh-rsa ARRABINZAC1YCZEARARDACABAAABEOD732GKPELNOIGDNASO 1aanU+2f 3008 12 TNMOCHV 00rt EHN" width="1378" height="242" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/47.png" alt="Linux sandwich 6.1.0-32-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.129-1 (2025-03-06) x86_64" width="1100" height="310" loading="lazy" decoding="async"></figure>
+<p>Añadimos nuestra clave y entramos:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/48.png" alt="env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\" width="1254" height="229" loading="lazy" decoding="async"></figure>
+
+<h2 id="chvt">Escalada con chvt</h2>
+<p>Nuestro usuario puede ejecutar <code>chvt</code> como root. Es un privilegio extraño: cambia la terminal virtual activa, algo que solo importa en una consola gráfica. Pero también implica un escenario equivalente a acceso físico, y hay otro usuario logueado en la tty 20:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/49.png" alt="ATTEMPTS=$(/usr/bin/awk -v max=$MAX &#x27;BEGIN printf %d, (log(max)/log(2) + 0.999999))" width="1120" height="938" loading="lazy" decoding="async"></figure>
+<p>Cambiar a esa tty hace visible la sesión:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/50.png" alt="Your guess is too high." width="651" height="208" loading="lazy" decoding="async"></figure>
+<p>Desde ahí añadimos nuestra clave a <code>authorized_keys</code> y entramos como ese usuario:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/51.png" alt="Good job, al! You guessed my number in 16 attempts!" width="954" height="653" loading="lazy" decoding="async"></figure>
+<p>Dentro de su cuenta hay un pequeño juego que entrega la clave SSH de root si aciertas un número. Tiene que ejecutarse como root, y la clave solo funciona desde localhost. Al cumplir ambas condiciones podemos hacer <code>ssh root@127.0.0.1 -i id_rsa</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/sandwich/52.png" alt="ED25519 key fingerprint is SHA256:c8erXE4AHVkShql2nmaoh+8C3ZBqOgRrS5iBXLNGVtIk ." width="939" height="446" loading="lazy" decoding="async"></figure>
+
+<h2 id="why">Por qué son fatales los tokens predecibles</h2>
+<p>Un token de reset es una credencial al portador: quien lo tenga puede poner una contraseña nueva. Si ese token se genera con entradas predecibles (tiempo, secuencia, MAC) en vez de una fuente criptográficamente segura, un atacante que observe un par de tokens alrededor del objetivo puede calcular el suyo, y el mecanismo de reset se convierte en una primitiva de toma de cuenta.</p>
+
+        </div>
+  </article>
+</body>
+</html>

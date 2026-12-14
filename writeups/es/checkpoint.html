@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head><base href="../../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkpoint - n30xsec</title>
+<link rel="icon" type="image/svg+xml" href="assets/icons/n30xsec.svg?v=2">
+<meta name="robots" content="noindex">
+<meta name="description" content="Checkpoint, una máquina media de Hack The Box: restauración de objetos eliminados, una extensión de VS Code maliciosa, Shadow Credentials fallido, BadSuccessor con dMSA y volcado de memoria del DC.">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/journal.css">
+<script type="module" src="js/journal.js"></script>
+</head>
+<body data-page="writeup">
+  <article class="report" lang="es" data-original-language="es">
+    <a class="back" href="writeups/">Writeups</a>
+    <div class="writeup-header">
+          <div class="writeup-title-container">
+            <div>
+              <h1 class="writeup-title">Checkpoint</h1>
+
+              <div class="writeup-meta">
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <rect
+                      x="3"
+                      y="4"
+                      width="18"
+                      height="18"
+                      rx="2"
+                      ry="2"
+                    ></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <time datetime="2026-06-16">16 de junio de 2026</time>
+                </div>
+
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span>14 min de lectura</span>
+                </div>
+
+                <div class="meta-item">
+                  <span class="difficulty medium">Medium</span>
+                </div>
+
+                <div class="meta-item">
+                  <img src="assets/icons/htb-icon.svg" alt="Hack The Box" />
+                  <span>Hack The Box</span>
+                </div>
+              </div>
+
+              <div class="writeup-tags">
+                <span class="writeup-tag">Windows</span>
+                <span class="writeup-tag">Active Directory</span>
+                <span class="writeup-tag">VS Code Extension</span>
+                <span class="writeup-tag">BadSuccessor</span>
+                <span class="writeup-tag">dMSA</span>
+                <span class="writeup-tag">Kerberoasting</span>
+                <span class="writeup-tag">Volatility</span>
+              </div>
+            </div>
+
+            <img
+              src="assets/images/writeups/checkpoint/checkpoint.png"
+              alt="Checkpoint"
+              class="machine-logo"
+            />
+          </div>
+        </div>
+
+        <!-- Contenido del Write-up -->
+        <div class="writeup-content">
+<h2 id="inicio">Reconocimiento</h2>
+<p>Checkpoint es un DC con Windows Server 2025. Empezamos con credenciales de un usuario:</p>
+<pre data-language="text"><code>alex.turner / Checkpoint2024!</code></pre>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/01.png" alt="nmap: DNS, Kerberos, LDAP, SMB, WinRM y el Global Catalog." width="1383" height="817" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/02.png" alt="nxc smb: DC01 con Windows Server 2025, dominio checkpoint.htb." width="1630" height="143" loading="lazy" decoding="async"></figure>
+<p>Con esas credenciales vemos los shares disponibles: hay uno muy sugerente, <strong>DevDrop</strong>, el share de extensiones de VS Code aprobadas para el engine 1.118.0.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/03.png" alt="smbmap: DevDrop en solo lectura, "VS Code extensions share"." width="1859" height="316" loading="lazy" decoding="async"></figure>
+<p>Lo rastreamos con <code>spider_plus</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/04.png" alt="Spider de los shares con alex.turner." width="1919" height="732" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/05.png" alt="Contenido del JSON del spider: DevDrop, NETLOGON, SYSVOL." width="1507" height="948" loading="lazy" decoding="async"></figure>
+
+<h2 id="enumeracion">Enumeración</h2>
+<p>Listamos usuarios del dominio:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/06.png" alt="nxc --users con las cuentas del dominio." width="1832" height="536" loading="lazy" decoding="async"></figure>
+<p>Y probamos a validar nombres de usuario por Kerberos:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/07.png" alt="kerbrute userenum contra checkpoint.htb." width="1338" height="705" loading="lazy" decoding="async"></figure>
+<p>Con la lista válida probamos AS-REP Roasting:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/08.png" alt="GetNPUsers sin cuentas vulnerables." width="1243" height="551" loading="lazy" decoding="async"></figure>
+<p>Kerberoasting también quedó pendiente: ni <code>bloodhound-python</code> ni <code>ldapdomaindump</code> nos daban respuesta, así que tiramos de <code>bloodyAD</code> para ver sobre qué tenemos permisos de escritura.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/09.png" alt="bloodyAD get writable: escritura sobre propiedades de un objeto eliminado." width="1285" height="105" loading="lazy" decoding="async"></figure>
+<p>Tenemos escritura sobre algunas propiedades de un objeto eliminado, así que podríamos intentar restaurarlo. Pero hay algo más interesante: también tenemos <em>Create child</em> sobre <code>employees</code> (podríamos crear una computadora) y <code>msDS-AllowedToActOnBehalfOfOtherIdentity</code>, lo que apunta a un path de <strong>RBCD</strong>.</p>
+<p>Antes de restaurar, comprobamos el estado del ADCS y de la papelera de reciclaje:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/10.png" alt="Módulo adcs de nxc: LDAPS con channel binding." width="1742" height="196" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/11.png" alt="msDS-EnabledFeatures: la papelera está habilitada." width="1719" height="477" loading="lazy" decoding="async"></figure>
+<p>Intentamos crear una computadora con Impacket, pero la cuota de cuentas de máquina está agotada:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/12.png" alt="addcomputer: machine account quota exceeded." width="908" height="239" loading="lazy" decoding="async"></figure>
+<p>Volvemos al objeto eliminado: el listado de permisos confirma escritura sobre él:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/13.png" alt="bloodyAD: WRITE sobre el objeto eliminado y sobre S-1-5-11." width="802" height="140" loading="lazy" decoding="async"></figure>
+<p>Restauramos el usuario:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/14.png" alt="Restauración de Mark Davies a OU=Employees." width="1843" height="130" loading="lazy" decoding="async"></figure>
+<p>Y su contraseña era la misma que ya conocíamos:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/15.png" alt="Autenticación como mark.davies con la contraseña de siempre." width="1646" height="185" loading="lazy" decoding="async"></figure>
+<p>Mirando ahora los permisos SMB de mark.davies, encontramos algo mejor: podemos <strong>escribir</strong> en DevDrop, el share de extensiones .vsix que se probará en un VS Code 1.118.0.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/16.png" alt="smbmap como mark.davies: escritura en DevDrop." width="1786" height="623" loading="lazy" decoding="async"></figure>
+
+<h2 id="vsix">Extensión de VS Code maliciosa</h2>
+<p>Investigando, encontramos plantillas para esto en <a href="https://github.com/trailofbits/vsix-zoo/tree/main/samples/securezeron">vsix-zoo</a>. Cambiamos la IP en su <code>config.json</code> por la nuestra:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/17.png" alt="config.json de la extensión con nuestra IP y puerto." width="948" height="261" loading="lazy" decoding="async"></figure>
+<p>Y empaquetamos la extensión:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/18.png" alt="Generación del .vsix con el script del repo." width="733" height="191" loading="lazy" decoding="async"></figure>
+<p>Nos ponemos en escucha y subimos el .vsix a DevDrop:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/19.png" alt="Subida del .vsix por SMB." width="1003" height="722" loading="lazy" decoding="async"></figure>
+<p>Hemos obtenido acceso:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/20.png" alt="Shell en la máquina: C:\shares." width="557" height="357" loading="lazy" decoding="async"></figure>
+
+<h2 id="collector">Collector y ryan.brooks</h2>
+<p>Descargamos SharpHound en la máquina víctima:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/21.png" alt="certutil descargando SharpHound.exe." width="1166" height="843" loading="lazy" decoding="async"></figure>
+<p>Y ejecutamos el collector:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/22.png" alt="SharpHound recopilando." width="1920" height="422" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/23.png" alt="El .zip generado en C:\Temp." width="1000" height="357" loading="lazy" decoding="async"></figure>
+<p>Nos pasamos el zip a nuestra máquina:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/24.png" alt="net use y exfiltración del zip por SMB." width="960" height="875" loading="lazy" decoding="async"></figure>
+<p>En BloodHound vemos que <code>ryan.brooks</code> tiene <strong>GenericWrite</strong> sobre <code>svc_deploy</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/25.png" alt="GenericWrite: ryan.brooks sobre svc_deploy." width="868" height="231" loading="lazy" decoding="async"></figure>
+<p><code>svc_deploy</code> es parte de <em>Remote Management Users</em> y de <em>Backup Access</em>, así que podría llegar a la carpeta de VMBackups:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/26.png" alt="svc_deploy es miembro de Backup Access." width="1573" height="676" loading="lazy" decoding="async"></figure>
+
+<h2 id="shadow">Shadow Credentials y un callejón sin salida</h2>
+<p>Con GenericWrite probamos un <strong>Shadow Credential</strong>: nos transferimos Whisker y Rubeus. Whisker añade la credencial a <code>svc_deploy</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/27.png" alt="Whisker add: credencial de sombra generada." width="1870" height="796" loading="lazy" decoding="async"></figure>
+<p>Pero Rubeus no soporta autenticación por <em>PKINIT</em> en este entorno:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/28.png" alt="Rubeus asktgt con el certificado." width="1835" height="446" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/29.png" alt="Error: PKINIT no soportado." width="798" height="382" loading="lazy" decoding="async"></figure>
+<p>Así que abusamos del GenericWrite de otra forma: le añadimos un <strong>SPN</strong> a <code>svc_deploy</code> para hacerle Kerberoasting:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/30.png" alt="PowerView: Set-DomainObject con SPN nonexistent/BLAHBLAH." width="1166" height="156" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/31.png" alt="GetUserSPNs devuelve el TGS de svc_deploy." width="1863" height="557" loading="lazy" decoding="async"></figure>
+<p>Buscamos el modo correcto de hashcat para este hash:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/32.png" alt="Ejemplo de hash en hashcat: modo 19700." width="1151" height="527" loading="lazy" decoding="async"></figure>
+<p>Pero no lo pudimos crackear:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/33.png" alt="hashcat agota el keyspace sin encontrar la contraseña." width="888" height="365" loading="lazy" decoding="async"></figure>
+<p>BloodHound sugería un posible <strong>ESC14</strong>. Lo intentamos con certipy, pero tampoco había nada.</p>
+
+<h2 id="badsuccessor">BadSuccessor</h2>
+<p>Quedaba algo por enumerar: los permisos de escritura reales de <code>ryan.brooks</code>. Para eso usamos bloodyAD, pero necesitábamos su ticket. Lo obtuvimos con <code>tgtdeleg</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/34.png" alt="Rubeus tgtdeleg /nowrap." width="1892" height="838" loading="lazy" decoding="async"></figure>
+<p>Convertimos el kirbi a ccache:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/35.png" alt="ticketConverter: kirbi a ccache." width="696" height="238" loading="lazy" decoding="async"></figure>
+<p>Y con el ticket, bloodyAD revela el path:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/36.png" alt="bloodyAD get writable como ryan.brooks: Create child en OU=DMSAHolder y escritura en atributos de svc_deploy." width="937" height="522" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/37.png" alt="Detalle de los permisos de escritura." width="908" height="286" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/38.png" alt="Atributos de svc_deploy escribibles (msDS-Superseded...)." width="826" height="847" loading="lazy" decoding="async"></figure>
+<p>Esto pinta exactamente al <strong>BadSuccessor</strong>. Para explotarlo necesitamos poder crear un dMSA (crear un child en una OU, y tenemos Create child en DMSAHolder) y escribir en <code>msDS-SupersededManagedAccountLink</code> y <code>msDS-SupersededServiceAccountState</code> del usuario objetivo. Y sí, se cumple.</p>
+<p>Lo explotamos con bloodyAD:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/39.png" alt="add badSuccessor: dMSA creado e impersonando svc_deploy." width="1845" height="885" loading="lazy" decoding="async"></figure>
+<p>Tenemos el ticket. Como <code>svc_deploy</code> era parte de <em>Remote Management Users</em>, entramos por WinRM:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/40.png" alt="evil-winrm con el ccache del dMSA." width="1668" height="396" loading="lazy" decoding="async"></figure>
+<p>(Recuerda: para usar evil-winrm con tickets, el realm debe estar definido en <code>krb5.conf</code>.)</p>
+<p>Y ahora somos el usuario que podía acceder a <strong>VMBackups</strong>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/41.png" alt="C:\Shares\VMBackups con los backups nocturnos." width="972" height="986" loading="lazy" decoding="async"></figure>
+<p>Era lo que suponíamos.</p>
+
+<h2 id="dc">Del backup al DC</h2>
+<p>Analizamos los ficheros del backup de la VM (<code>.vmem</code>, <code>.vmsn</code>): si hay un volcado de memoria, puede haber hashes. Descargamos Volatility 3:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/42.png" alt="Release de Volatility 3 en GitHub." width="1608" height="993" loading="lazy" decoding="async"></figure>
+<p>Y ejecutamos el volcado de hashes sobre el .vmem del DC:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/43.png" alt="vol windows.hashdump sobre el .vmem." width="1890" height="941" loading="lazy" decoding="async"></figure>
+<p>Encontramos el hash del administrador local... y también el del administrador del DC:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/44.png" alt="El hash del Administrator del DC y autenticación exitosa con nxc." width="1526" height="121" loading="lazy" decoding="async"></figure>
+<p>DC pwned:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/checkpoint/45.png" alt="Pantalla de Hack The Box confirmando Checkpoint resuelta." width="872" height="502" loading="lazy" decoding="async"></figure>
+
+        </div>
+  </article>
+</body>
+</html>

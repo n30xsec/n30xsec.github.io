@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="es">
+<head><base href="../../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pirate - n30xsec</title>
+<link rel="icon" type="image/svg+xml" href="assets/icons/n30xsec.svg?v=2">
+<meta name="robots" content="noindex">
+<meta name="description" content="Pirate, una máquina difícil de Hack The Box: cuentas de equipo precreadas con contraseña por defecto, dump de gMSA, coerción NTLM con relay LDAP, Shadow Credentials y RBCD hasta SPN hijacking para ser Domain Admin.">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/journal.css">
+<script type="module" src="js/journal.js"></script>
+</head>
+<body data-page="writeup">
+  <article class="report" lang="es" data-original-language="es">
+    <a class="back" href="writeups/">Writeups</a>
+    <div class="writeup-header">
+          <div class="writeup-title-container">
+            <div>
+              <h1 class="writeup-title">Pirate</h1>
+
+              <div class="writeup-meta">
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <rect
+                      x="3"
+                      y="4"
+                      width="18"
+                      height="18"
+                      rx="2"
+                      ry="2"
+                    ></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <time datetime="2026-08-17">17 de agosto de 2026</time>
+                </div>
+
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span>21 min de lectura</span>
+                </div>
+
+                <div class="meta-item">
+                  <span class="difficulty hard">Hard</span>
+                </div>
+
+                <div class="meta-item">
+                  <img src="assets/icons/htb-icon.svg" alt="Hack The Box" />
+                  <span>Hack The Box</span>
+                </div>
+              </div>
+
+              <div class="writeup-tags">
+                <span class="writeup-tag">Windows</span>
+                <span class="writeup-tag">Active Directory</span>
+                <span class="writeup-tag">Kerberos</span>
+                <span class="writeup-tag">gMSA</span>
+                <span class="writeup-tag">NTLM Relay</span>
+                <span class="writeup-tag">RBCD</span>
+                <span class="writeup-tag">Shadow Credentials</span>
+                <span class="writeup-tag">SPN Hijacking</span>
+              </div>
+            </div>
+
+            <img
+              src="assets/images/writeups/pirate/pirate.png"
+              alt="Pirate"
+              class="machine-logo"
+            />
+          </div>
+        </div>
+
+        <!-- Contenido del Write-up -->
+        <div class="writeup-content">
+<h2 id="inicio">Reconocimiento</h2>
+<p>Pirate es un dominio Windows con un DC01. Empezamos con credenciales de un usuario de pentest:</p>
+<pre data-language="text"><code>pentest / p3nt3st2025!&amp;</code></pre>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/01.png" alt="nmap contra DC01: DNS, IIS en el 80, Kerberos, LDAP y SMB." width="1285" height="955" loading="lazy" decoding="async"></figure>
+<p>Enumeramos con <code>nxc</code>: DC01 con Windows Server 2019, dominio <code>pirate.htb</code>, SMB firmado y LDAP sin firma.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/02.png" alt="nxc smb: DC01, pirate.htb, SMB signing activo." width="1796" height="162" loading="lazy" decoding="async"></figure>
+<p>Me llama la atención el IIS del puerto 80:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/03.png" alt="La portada por defecto de IIS." width="1710" height="873" loading="lazy" decoding="async"></figure>
+<p>Y revisamos el SMB con las credenciales que tenemos:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/04.png" alt="Shares SMB accesibles como pentest." width="765" height="375" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/05.png" alt="smbmap con los permisos por share." width="1108" height="591" loading="lazy" decoding="async"></figure>
+<p>Nada fuera de lo común.</p>
+
+<h2 id="ad">Enumeración de Active Directory</h2>
+<p>Volcamos el dominio con <code>ldapdomaindump</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/06.png" alt="ldapdomaindump completado." width="878" height="232" loading="lazy" decoding="async"></figure>
+<p>Entre usuarios y equipos aparece lo interesante: <code>a.white_adm</code> tiene <code>TRUSTED_TO_AUTH_FOR_DELEGATION</code>, es decir, delegación configurada.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/07.png" alt="Usuarios del dominio: j.sparrow, pentest..." width="1902" height="400" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/08.png" alt="Cuentas de equipo: gMSA_ADFS_prod$, gMSA_ADCS_prod$, EXCH01$..." width="1905" height="343" loading="lazy" decoding="async"></figure>
+<p>Hay más hosts en juego. Ajustamos la hora (Kerberos es estricto con el desfase) y corremos BloodHound:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/09.png" alt="Sincronización de hora contra el DC con ntpd." width="1180" height="230" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/10.png" alt="bloodhound-python: falla el TGT por desfase y cae a NTLM." width="970" height="150" loading="lazy" decoding="async"></figure>
+<p>El grafo vuelve a mostrar los equipos del dominio:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/11.png" alt="Nodos MS01, EXCH01, WEB01 y DC01." width="1081" height="585" loading="lazy" decoding="async"></figure>
+<p>Y aparece el camino: <code>a.white</code> puede cambiar la contraseña (<em>ForceChangePassword</em>) de <code>a.white_adm</code>...</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/12.png" alt="ForceChangePassword de a.white sobre a.white_adm." width="780" height="673" loading="lazy" decoding="async"></figure>
+<p>...y <code>a.white_adm</code> tiene delegación (<code>AllowedToDelegate</code>) contra WEB01:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/13.png" alt="AllowedToDelegate: a.white_adm hacia WEB01." width="881" height="301" loading="lazy" decoding="async"></figure>
+
+<h2 id="roasting">AS-REP y Kerberoasting</h2>
+<p>Antes de nada, sacamos la lista de usuarios del volcado:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/14.png" alt="jq: lista de sAMAccountName en el fichero users." width="955" height="140" loading="lazy" decoding="async"></figure>
+<p>Probamos AS-REP Roasting:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/15.png" alt="GetNPUsers: ningún usuario sin preautenticación." width="1331" height="280" loading="lazy" decoding="async"></figure>
+<p>Y Kerberoasting. Aquí sí hay algo: una cuenta con SPN y delegación restringida.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/16.png" alt="GetUserSPNs: SPN ADFS/a.white con delegación constrained." width="1381" height="302" loading="lazy" decoding="async"></figure>
+<p>Al pedir el TGS nos dimos cuenta de algo importante: hay que desactivar el NTP automático (<code>timedatectl set-ntp off</code>) antes de ajustar la hora a mano, o se revierte. Aun así, el ticket no nos dio nada útil.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/17.png" alt="Ajuste de hora con rdate/net time y petición del TGS." width="1920" height="602" loading="lazy" decoding="async"></figure>
+<p>Seguimos enumerando antes de lanzar más ataques: el LDAP del DC no está firmado, lo que más adelante permitirá coerción + relay.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/18.png" alt="LDAP signing: None." width="1657" height="132" loading="lazy" decoding="async"></figure>
+
+<h2 id="pre2k">Pre-Windows 2000: cuentas de equipo con contraseña por defecto</h2>
+<p>Dos computadoras llaman la atención:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/19.png" alt="EXCH01$ y MS01$ tienen PASSWD_NOTREQD." width="1900" height="57" loading="lazy" decoding="async"></figure>
+<p>La flag <code>PASSWD_NOTREQD</code> significa que la cuenta no exige contraseña o admite una en blanco:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/20.png" alt="Qué es PASSWD_NOTREQD." width="691" height="465" loading="lazy" decoding="async"></figure>
+<p>Es curioso porque suele estar en máquinas precreadas del grupo <em>Pre-Windows 2000 Compatible Access</em>, y en esos casos la contraseña suele ser el nombre de la máquina en minúsculas. Lo comprobamos por LDAP:</p>
+<pre data-language="bash"><code>ldapsearch -x -H ldap://pirate.htb -D "pentest@pirate.htb" -w 'p3nt3st2025!&amp;' -b "DC=pirate,DC=htb" "(&amp;(objectClass=user)(userAccountControl=4128))" sAMAccountName description</code></pre>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/21.png" alt="ldapsearch filtrando por userAccountControl=4128." width="1660" height="407" loading="lazy" decoding="async"></figure>
+<p>O directamente con <code>nxc</code> y su módulo <em>pre2k</em>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/22.png" alt="Módulo pre2k de nxc." width="1848" height="215" loading="lazy" decoding="async"></figure>
+<p>Y funciona: <code>MS01$ / &lt;redacted&gt;</code> y <code>EXCH01$ / &lt;redacted&gt;</code>. Incluso nos da TGT como las máquinas:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/23.png" alt="Autenticación SMB como MS01$ y EXCH01$ con la contraseña por defecto." width="1672" height="223" loading="lazy" decoding="async"></figure>
+<p>Que nunca se haya cambiado la contraseña encaja: el DC nunca estableció confianza con esas máquinas.</p>
+
+<h2 id="gmsa">gMSA: leer contraseñas de cuentas de servicio</h2>
+<p>Con la cuenta de máquina en el bolsillo, miramos qué más hay. <code>GMSA_ADCS_prod$</code> es miembro de <em>Domain Secure Servers</em> y de <em>Remote Management Users</em>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/24.png" alt="GMSA_ADCS_prod$ en Domain Secure Servers." width="1101" height="338" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/25.png" alt="GMSA_ADCS_prod$ en Remote Management Users (y GMSA_ADFS_prod$)." width="1153" height="516" loading="lazy" decoding="async"></figure>
+<p>Configuramos Kerberos y pedimos un TGT como MS01$, que es justo lo que pide el dump de gMSA:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/26.png" alt="krb5.conf con default_realm PIRATE.HTB." width="437" height="330" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/27.png" alt="klist: TGT de MS01$ en la cache." width="1295" height="758" loading="lazy" decoding="async"></figure>
+<p>Con <code>gMsADumper</code> y ese TGT volcamos la contraseña NTLM y la clave AES256 de la gMSA:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/28.png" alt="gMsADumper: hash NTLM y AES256 de gMSA_ADCS_prod$." width="1330" height="373" loading="lazy" decoding="async"></figure>
+<blockquote><p><strong>OJO:</strong> cuando configuremos un realm nuevo, revisemos siempre esto. <code>dns_canonicalize_hostname = false</code> (junto con <code>rdns = false</code>) evita que Kerberos tome el hostname que le pasamos y lo "canonicalice" con un forward lookup a IP y un reverse lookup (PTR) de esa IP para reescribirlo; así usa tal cual el hostname dado (<code>dc01.pirate.htb</code>) para armar el SPN (<code>ldap/dc01.pirate.htb</code>), sin depender de que el PTR exista. La IP para conectarse la sigue sacando de <code>/etc/hosts</code>.</p></blockquote>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/29.png" alt="krb5.conf con rdns y dns_canonicalize_hostname en false." width="380" height="107" loading="lazy" decoding="async"></figure>
+<p>Vamos apuntando todo lo conseguido:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/30.png" alt="credentials: pentest, MS01$, EXCH01$ y gMSA_ADCS_prod$." width="1760" height="485" loading="lazy" decoding="async"></figure>
+
+<h2 id="pivot">Acceso a WEB01 y pivotación</h2>
+<p>Con la gMSA entramos por WinRM:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/31.png" alt="evil-winrm como pirate\gmsa_adcs_prod$." width="561" height="166" loading="lazy" decoding="async"></figure>
+<p>Enumeramos las interfaces: hay una segunda red interna que nos interesa:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/32.png" alt="Configuración de red del host con una interfaz hacia 192.168.100.0/24." width="720" height="637" loading="lazy" decoding="async"></figure>
+<p>Resolvemos los hosts de esa red y WEB01 es el siguiente objetivo:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/33.png" alt="WEB01 resuelve a 192.168.100.2." width="651" height="152" loading="lazy" decoding="async"></figure>
+<p>Subimos ligolo para pivotar:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/34.png" alt="Agente de ligolo conectando desde la víctima." width="912" height="937" loading="lazy" decoding="async"></figure>
+
+<h2 id="relay">Coerción y relay LDAP</h2>
+<p>Como el LDAP no está firmado, forzamos a WEB01 a autenticarse contra nosotros y relayamos esa autenticación al DC01. Primero probamos con <code>all</code> para ver qué pipes funcionan; PetitPotam consigue la coerción:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/35.png" alt="PetitPotam coerciona WEB01 contra nosotros; ntlmrelayx escucha." width="1192" height="701" loading="lazy" decoding="async"></figure>
+<p>Lanzamos <code>ntlmrelayx</code> con <code>--interactive</code> para obtener una shell LDAP:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/36.png" alt="ntlmrelayx --interactive." width="777" height="52" loading="lazy" decoding="async"></figure>
+<p>Y se abre una shell LDAP como la máquina WEB01$ en localhost:11000:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/37.png" alt="Started interactive Ldap shell via TCP on 127.0.0.1:11000 as PIRATE/WEB01$." width="1142" height="50" loading="lazy" decoding="async"></figure>
+<p>Con <code>nc</code> entramos a la shell; tiene comandos propios para atacar objetos del dominio:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/38.png" alt="Ayuda de la shell LDAP: add_computer, set_rbcd, set_shadow_creds..." width="1787" height="698" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/39.png" alt="whoami: PIRATE\WEB01$." width="272" height="176" loading="lazy" decoding="async"></figure>
+<p>¿De qué nos sirve ser WEB01$? De mucho: podemos escalar dentro de WEB01 con RBCD y Shadow Credentials contra nosotros mismos.</p>
+
+<h2 id="rbcd">Shadow Credentials y RBCD sobre WEB01</h2>
+<p>Primero el RBCD: WEB01 confía en WEB01 para actuar en su nombre:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/40.png" alt="set_rbcd WEB01$ WEB01$: delegation rights modified." width="600" height="202" loading="lazy" decoding="async"></figure>
+<p>Luego un Shadow Credential, que nos da un certificado y clave para la propia máquina:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/41.png" alt="set_shadow_creds: PFX guardado." width="778" height="206" loading="lazy" decoding="async"></figure>
+<p>Con el PFX pedimos un TGT de WEB01:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/42.png" alt="gettgtpkinit con el certificado." width="1507" height="240" loading="lazy" decoding="async"></figure>
+<p>Y con la clave del AS-REP derivamos su hash NT:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/43.png" alt="getnthash a partir del TGT." width="1858" height="327" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/44.png" alt="Validación del hash de WEB01$ con nxc." width="1671" height="205" loading="lazy" decoding="async"></figure>
+<p>Finalmente, abusamos del RBCD para obtener un TGS como Administrador dentro de WEB01:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/45.png" alt="getST impersonando a administrator." width="1328" height="532" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/46.png" alt="psexec como Administrator en WEB01 (SYSTEM)." width="962" height="628" loading="lazy" decoding="async"></figure>
+<p>Somos administradores, pero dentro de WEB01.</p>
+
+<h2 id="creds">Credenciales en memoria</h2>
+<p>Como somos SYSTEM en WEB01, subimos mimikatz para ver qué guarda la memoria. El binario no lo dejaba subir directamente por psexec, así que lo pasamos con <code>smbclient.py</code> de Impacket:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/47.png" alt="C:\Users con la carpeta de a.white." width="713" height="452" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/48.png" alt="smbclient.py contra WEB01 como web01$." width="787" height="588" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/49.png" alt="put mimikatz.exe en C$." width="722" height="293" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/50.png" alt="(captura repetida del mismo put)." width="722" height="293" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/51.png" alt="C:\Temp con mimikatz subido desde psexec." width="720" height="435" loading="lazy" decoding="async"></figure>
+<p>Dump de credenciales en memoria:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/52.png" alt="mimikatz sekurlsa::logonpasswords: hash de a.white." width="1013" height="811" loading="lazy" decoding="async"></figure>
+<p>Tenemos el hash de <code>a.white</code>. ¿Y de qué nos sirve? Recordemos: <code>a.white</code> puede cambiar la contraseña de <code>a.white_adm</code>.</p>
+
+<h2 id="spn">SPN hijacking: de a.white a Domain Admin</h2>
+<p>Y <code>a.white_adm</code> tiene estos privilegios: <strong>WriteSPN</strong> sobre DC01 y WEB01:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/53.png" alt="a.white_adm con WriteSPN sobre DC01 y WEB01." width="1302" height="693" loading="lazy" decoding="async"></figure>
+<p>Y además RBCD sobre WEB01 (AllowedToDelegate):</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/54.png" alt="a.white_adm: AllowedToDelegate sobre WEB01." width="1221" height="412" loading="lazy" decoding="async"></figure>
+<p>La idea: tenemos RBCD sobre un servicio de WEB01 (aún sin descubrir). Si encontramos ese SPN, podemos escribirlo en DC01 (WriteSPN), pedir un TGS como Administrador y alterar el servicio a CIFS en DC01. Como ambos se firman con la clave del DC, escalamos en el propio DC.</p>
+<p>Confirmamos el RBCD en WEB01 y sus SPNs:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/55.png" alt="msDS-AllowedToActOnBehalfOfOtherIdentity en WEB01." width="1906" height="185" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/56.png" alt="SPNs de WEB01$: incluye HTTP/WEB01." width="1866" height="167" loading="lazy" decoding="async"></figure>
+<p>Y los atributos de <code>a.white_adm</code> (miembro de IT, delegación a HTTP/WEB01...):</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/57.png" alt="Atributos de a.white_adm." width="1920" height="345" loading="lazy" decoding="async"></figure>
+<p>Empezamos cambiando la contraseña de <code>a.white_adm</code> con el hash de a.white:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/58.png" alt="Cambio de contraseña y validación de a.white_adm." width="1432" height="283" loading="lazy" decoding="async"></figure>
+<p>Ahora movemos el SPN. Recordemos que <code>set</code> en bloodyAD reemplaza lo existente, así que primero vemos los SPNs actuales del DC01:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/59.png" alt="SPNs de DC01$." width="1920" height="332" loading="lazy" decoding="async"></figure>
+<p>Y los de WEB01$:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/60.png" alt="SPNs de WEB01$ (los mismos que antes)." width="1917" height="210" loading="lazy" decoding="async"></figure>
+<p>Primero quitamos de WEB01 el SPN que nos interesa (HTTP/WEB01), reescribiendo el resto igual:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/61.png" alt="set servicePrincipalName en WEB01$ sin HTTP/WEB01." width="1902" height="167" loading="lazy" decoding="async"></figure>
+<p>Y luego lo escribimos en DC01:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/62.png" alt="set servicePrincipalName en DC01$ añadiendo HTTP/WEB01." width="1918" height="281" loading="lazy" decoding="async"></figure>
+<p>Pedimos el TGS para <code>HTTP/WEB01</code> pero cambiando el servicio a CIFS/DC01:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/63.png" alt="getST con -spn HTTP/WEB01, -impersonate Administrator y -altservice CIFS/DC01." width="1403" height="242" loading="lazy" decoding="async"></figure>
+<p>Y con ese TGS entramos por psexec al DC:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/64.png" alt="psexec contra DC01 con el ccache del Administrator." width="800" height="501" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/pirate/65.png" alt="Pantalla de Hack The Box confirmando Pirate resuelta." width="887" height="513" loading="lazy" decoding="async"></figure>
+
+        </div>
+  </article>
+</body>
+</html>

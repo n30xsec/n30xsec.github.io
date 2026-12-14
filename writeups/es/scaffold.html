@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head><base href="../../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scaffold - n30xsec</title>
+<link rel="icon" type="image/svg+xml" href="assets/icons/n30xsec.svg?v=2">
+<meta name="robots" content="noindex">
+<meta name="description" content="Scaffold, una máquina difícil de Hack The Box centrada en Active Directory: abuso de credenciales de helpdesk, BloodHound y un XXE autenticado en la monitorización de MDT.">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/journal.css">
+<script type="module" src="js/journal.js"></script>
+</head>
+<body data-page="writeup">
+  <article class="report" lang="es" data-original-language="es">
+    <a class="back" href="writeups/">Writeups</a>
+    <div class="writeup-header">
+          <div class="writeup-title-container">
+            <div>
+              <h1 class="writeup-title">Scaffold</h1>
+
+              <div class="writeup-meta">
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <rect
+                      x="3"
+                      y="4"
+                      width="18"
+                      height="18"
+                      rx="2"
+                      ry="2"
+                    ></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <time datetime="2026-09-05">5 de septiembre de 2026</time>
+                </div>
+
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span>15 min de lectura</span>
+                </div>
+
+                <div class="meta-item">
+                  <span class="difficulty hard">Hard</span>
+                </div>
+
+                <div class="meta-item">
+                  <img src="assets/icons/htb-icon.svg" alt="Hack The Box" />
+                  <span>Hack The Box</span>
+                </div>
+              </div>
+
+              <div class="writeup-tags">
+                <span class="writeup-tag">Windows</span>
+                <span class="writeup-tag">Active Directory</span>
+                <span class="writeup-tag">SMB</span>
+                <span class="writeup-tag">LDAP</span>
+                <span class="writeup-tag">MDT</span>
+                <span class="writeup-tag">XXE</span>
+                <span class="writeup-tag">Exfiltración</span>
+              </div>
+            </div>
+
+            <img
+              src="assets/images/writeups/scaffold/scaffold.png"
+              alt="Scaffold"
+              class="machine-logo"
+            />
+          </div>
+        </div>
+
+        <!-- Contenido del Write-up -->
+        <div class="writeup-content">
+<h2 id="inicio">Reconocimiento</h2>
+<p>Scaffold es un controlador de dominio Windows. El <code>nmap</code> muestra el stack típico de Active Directory: DNS, Kerberos, LDAP, SMB y, en el 443, un certificado para <code>portal.scaffold.htb</code>.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/01.png" alt="Salida de nmap con los puertos típicos de un controlador de dominio." width="1285" height="806" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/02.png" alt="Más servicios de AD: LDAP, LDAPS, Global Catalog y SMB." width="1268" height="470" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/03.png" alt="Certificado de portal.scaffold.htb en el puerto 443." width="816" height="206" loading="lazy" decoding="async"></figure>
+<p>Enumerando virtual hosts aparecen varios subdominios, entre ellos el portal:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/04.png" alt="Subdominios encontrados bajo scaffold.htb." width="817" height="247" loading="lazy" decoding="async"></figure>
+<p>Y, como en un pentest real, la máquina empieza regalándonos credenciales: <code>j.harris / Harr1sHelpdesk2026!Breach</code>.</p>
+<p>El sitio principal responde <code>401</code> incluso con esas credenciales:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/05.png" alt="scaffold.htb responde 401 Unauthorized." width="1190" height="707" loading="lazy" decoding="async"></figure>
+<p>Pero el portal del 443 sí acepta las de <code>j.harris</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/06.png" alt="Portal de despliegue de Scaffold autenticado como harris." width="1886" height="1020" loading="lazy" decoding="async"></figure>
+<p>Dentro vemos paquetes subidos por varios usuarios (<code>d.cooper</code>, <code>t.walker</code>...), que nos dan nombres de cuentas válidas:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/07.png" alt="Listado de paquetes con sus autores." width="123" height="337" loading="lazy" decoding="async"></figure>
+<p>Intentamos descargar esos binarios y la aplicación nos lo deniega con un <code>403</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/08.png" alt="403 Forbidden al descargar un paquete." width="1407" height="478" loading="lazy" decoding="async"></figure>
+
+<h2 id="enumeracion">Enumeración de Active Directory</h2>
+<p>Con credenciales válidas toca exprimir el dominio. Primero, usuarios por RID con <code>nxc</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/09.png" alt="nxc smb con --rid-brute enumerando usuarios y grupos." width="1600" height="886" loading="lazy" decoding="async"></figure>
+<p>Probamos AS-REP Roasting, sin suerte:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/10.png" alt="GetNPUsers no encuentra cuentas sin preautenticación." width="960" height="340" loading="lazy" decoding="async"></figure>
+<p>Y Kerberoasting, tampoco:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/11.png" alt="GetUserSPNs no encuentra SPNs atacables." width="738" height="205" loading="lazy" decoding="async"></figure>
+<p>El LDAP no exige firma (<code>signing:None</code>), lo que abre la puerta a un relay. También probamos <em>badsuccessor</em>, que no aplica porque no hay controladores con Windows Server 2025:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/12.png" alt="Módulo badsuccessor descartado; LDAP sin firma." width="1737" height="148" loading="lazy" decoding="async"></figure>
+<p>Volcamos el dominio con <code>ldapdomaindump</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/13.png" alt="ldapdomaindump completado." width="1040" height="268" loading="lazy" decoding="async"></figure>
+<p>Y hay oro en la descripción de una cuenta: <code>m.carter</code> guarda una contraseña temporal de reseteo.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/14.png" alt="Descripción de m.carter con una contraseña temporal." width="1826" height="62" loading="lazy" decoding="async"></figure>
+<p>El problema es que la cuenta está deshabilitada, así que la contraseña sola no basta:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/15.png" alt="STATUS_ACCOUNT_DISABLED al autenticar como m.carter." width="1588" height="153" loading="lazy" decoding="async"></figure>
+
+<h2 id="smb">SMB y el camino a Helpdesk Operators</h2>
+<p>Repasamos los shares de SMB: <code>REMINST</code> y <code>DeploymentShare</code> son la parte interesante de Windows Deployment Services.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/16.png" alt="Shares SMB visibles con j.harris." width="1323" height="700" loading="lazy" decoding="async"></figure>
+<p>Listamos <code>REMINST</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/17.png" alt="Contenido del share REMINST." width="847" height="346" loading="lazy" decoding="async"></figure>
+<p>Rastreamos los shares con <code>spider_plus</code> para no revisarlos a mano:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/18.png" alt="Spider de los shares SMB." width="1693" height="498" loading="lazy" decoding="async"></figure>
+<p>Y lanzamos BloodHound con las mismas credenciales:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/19.png" alt="bloodhound-python recopilando el dominio." width="1438" height="726" loading="lazy" decoding="async"></figure>
+<p>El grafo muestra el enredo: <code>m.carter</code> pertenece a <code>IT</code>, que puede añadirse a <code>ENDPOINT REMOTE MANAGEMENT</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/20.png" alt="Nodo de BloodHound: m.carter MemberOf IT, con AddSelf a Endpoint Remote Management." width="943" height="210" loading="lazy" decoding="async"></figure>
+<p>Con <code>bloodyAD</code> revisamos sobre qué tenemos permiso de escritura:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/21.png" alt="bloodyAD get writable: permisos de j.harris." width="1040" height="258" loading="lazy" decoding="async"></figure>
+<p>El camino queda así: <code>r.wilson</code> puede añadirse al grupo <strong>Helpdesk Operators</strong>...</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/22.png" alt="Nodo del grupo Helpdesk Operators." width="813" height="457" loading="lazy" decoding="async"></figure>
+<p>...y ese grupo tiene <strong>GenericWrite</strong> sobre <code>m.carter</code>, así que puede reactivar la cuenta o cambiarle la contraseña:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/23.png" alt="GenericWrite: Helpdesk Operator sobre m.carter." width="862" height="273" loading="lazy" decoding="async"></figure>
+<p>Antes de seguir, revisamos lo compartido por SMB, empezando por los metadatos de WDS:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/24.png" alt="Contenido de Stores\Metadata: tmp.edb, WDS.mdb, logs..." width="793" height="406" loading="lazy" decoding="async"></figure>
+<p>Y nos bajamos el share <code>REMINST</code> completo:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/25.png" alt="smbclient descargando REMINST en recursivo." width="1787" height="337" loading="lazy" decoding="async"></figure>
+<p>No aparece nada más aprovechable, así que volvemos a mirar puertos.</p>
+
+<h2 id="mdt">Los puertos 9800 y 9801</h2>
+<p>Hay dos puertos abiertos que no son habituales en un AD:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/26.png" alt="Puertos 3269, 9800 y 9801 abiertos." width="506" height="45" loading="lazy" decoding="async"></figure>
+<p>Los enumeramos con <code>nmap</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/27.png" alt="nmap sobre 9800 y 9801." width="985" height="381" loading="lazy" decoding="async"></figure>
+<p>Investigando qué corre ahí, la documentación de Microsoft lo aclara: son los puertos por defecto de la monitorización de <strong>Microsoft Deployment Toolkit (MDT)</strong>.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/28.png" alt="Búsqueda sobre el servicio davsrc." width="856" height="685" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/29.png" alt="404 al abrir el 9800 en el navegador." width="1121" height="197" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/30.png" alt="curl contra el puerto 9800." width="991" height="786" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/31.png" alt="Documentación de MDT: EventService en 9800 y DataService en 9801." width="1223" height="540" loading="lazy" decoding="async"></figure>
+<p>En el <code>9801</code> hay un servicio OData: <code>MDTMonitorData</code> con colecciones <code>Computers</code> y <code>ComputerIdentities</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/32.png" alt="Vista XML del servicio OData en el 9801." width="907" height="438" loading="lazy" decoding="async"></figure>
+<p>Nos descargamos las colecciones y metadatos:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/33.png" alt="Archivos .atom descargados: Computers, ComputerIdentities, NextIDs..." width="666" height="147" loading="lazy" decoding="async"></figure>
+<p>La metadata del servicio expone el modelo de datos completo:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/34.png" alt="$metadata con el EntityType Computer." width="1195" height="961" loading="lazy" decoding="async"></figure>
+
+<h2 id="xxe">Del OData al XXE</h2>
+<p>El servicio permite crear una computadora por POST, y el nombre que metemos se refleja:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/35.png" alt="POST a /MDTMonitorData/Computers con un entry Atom." width="1471" height="695" loading="lazy" decoding="async"></figure>
+<p>Eso abre la puerta a un XXE: un XML con una entidad apuntando a un fichero local:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/36.png" alt="POST con DOCTYPE y ENTITY xxe hacia C:/Windows/win.ini." width="1437" height="708" loading="lazy" decoding="async"></figure>
+<p>Si el ID 0 ya existe y estorba, se borra antes:</p>
+<pre data-language="bash"><code>curl -s -X DELETE "http://10.129.1.106:9801/MDTMonitorData/Computers(0)" -v</code></pre>
+<p>El campo <code>Settings</code> de la entidad se puede editar con <code>MERGE</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/37.png" alt="MERGE sobre Computers(0) devuelve 204 No Content." width="1362" height="396" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/38.png" alt="GET de la entidad: se ve el campo Settings." width="1183" height="828" loading="lazy" decoding="async"></figure>
+<p>Un artículo de <a href="https://specterops.io/blog/2026/01/21/task-failed-successfully-microsofts-immediate-retirement-of-mdt/#h-can-we-bypass-security-controls">SpecterOps</a> explica dónde está el fallo. Descompilando el servicio se ve que <code>Settings</code> se procesa con <code>LoadXml</code> sin sanear antes, así que el XXE es real:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/39.png" alt="Código descompilado de MonitorEventService.GetSettings." width="1406" height="790" loading="lazy" decoding="async"></figure>
+<p>Con la entidad de fichero apuntando a un share nuestro comprobamos que además hay coerce:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/40.png" alt="MERGE con XXE hacia un share UNC y lectura en el 9800; Responder recibe la conexión." width="1890" height="706" loading="lazy" decoding="async"></figure>
+<p>No pudimos leer ficheros directamente con un payload básico, así que pasamos a exfiltrar con un DTD externo:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/41.png" alt="evil.dtd con entidades paramétricas que envían el fichero por HTTP." width="892" height="230" loading="lazy" decoding="async"></figure>
+<p>Actualizamos <code>Settings</code> para que cargue nuestro DTD:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/42.png" alt="MERGE con %xxe apuntando a nuestro evil.dtd." width="1888" height="166" loading="lazy" decoding="async"></figure>
+<p>Y lo disparamos consultando la configuración:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/43.png" alt="GET GetSettings con el uniqueID elegido." width="1891" height="532" loading="lazy" decoding="async"></figure>
+
+<h2 id="flags">Exfiltración y flags</h2>
+<p>El fichero llega codificado en la URL; decodificándolo se lee el <code>win.ini</code> del servidor:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/44.png" alt="Contenido exfiltrado y decodificado." width="1105" height="671" loading="lazy" decoding="async"></figure>
+<p>Con el mismo truco leemos las flags. El servidor HTTP deja constancia de la entrega:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/45.png" alt="Log del servidor: peticiones a evil.dtd y a /?data=..." width="1126" height="346" loading="lazy" decoding="async"></figure>
+<p>Máquina resuelta:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/scaffold/46.png" alt="Pantalla de Hack The Box confirmando Scaffold resuelta." width="867" height="493" loading="lazy" decoding="async"></figure>
+
+        </div>
+  </article>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head><base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expressway - n30xsec</title>
+<link rel="icon" type="image/svg+xml" href="assets/icons/n30xsec.svg?v=2">
+<meta name="robots" content="noindex">
+<meta name="description" content="Expressway, an easy Hack The Box machine: an IKE pre-shared key leak, password reuse for SSH, and CVE-2025-32463 for root.">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/journal.css">
+<script type="module" src="js/journal.js"></script>
+</head>
+<body data-page="writeup">
+  <article class="report" lang="en" data-original-language="en">
+    <a class="back" href="writeups/">Writeups</a>
+    
+    <div class="writeup-header">
+          <div class="writeup-title-container">
+            <div>
+              <h1 class="writeup-title">Expressway</h1>
+
+              <div class="writeup-meta">
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <rect
+                      x="3"
+                      y="4"
+                      width="18"
+                      height="18"
+                      rx="2"
+                      ry="2"
+                    ></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <time datetime="2025-10-03">October 3, 2025</time>
+                </div>
+
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span>7 min read</span>
+                </div>
+
+                <div class="meta-item">
+                  <span class="difficulty easy">Easy</span>
+                </div>
+
+                <div class="meta-item">
+                  <img src="assets/icons/htb-icon.svg" alt="Hack The Box" />
+                  <span>Hack The Box</span>
+                </div>
+              </div>
+
+              <div class="writeup-tags">
+                <span class="writeup-tag">Linux</span>
+                <span class="writeup-tag">IPsec</span>
+                <span class="writeup-tag">IKE</span>
+                <span class="writeup-tag">PSK Cracking</span>
+                <span class="writeup-tag">Password Reuse</span>
+                <span class="writeup-tag">sudo</span>
+                <span class="writeup-tag">CVE-2025-32463</span>
+              </div>
+            </div>
+
+            <img src="assets/images/writeups/expressway/expressway.png" alt="Expressway" class="machine-logo" />
+          </div>
+        </div>
+
+        <!-- Contenido del Write-up -->
+        <div class="writeup-content">
+<h2 id="recon">Reconnaissance</h2>
+<p>The TCP scan is almost empty: only SSH:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/01.png" alt="Starting Nmap 7.94SVN ( https://nmap.org ) at 2025-10-03 16:25 EDT" width="1030" height="324" loading="lazy" decoding="async"></figure>
+<p>That is suspicious enough to justify a UDP scan, and it pays off - port 500 is open:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/02.png" alt="Starting Nmap 7.94SVN ( https://nmap.org ) at 2025-10-03 16:32 EDT" width="798" height="176" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/03.png" alt="Not shown: 996 closed udp ports (port-unreach)" width="599" height="208" loading="lazy" decoding="async"></figure>
+<p>Port 500 is ISAKMP, the IKE service used by IPsec VPNs:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/04.png" alt="ModolA Todo Imigenes Videos Noticias Maps Videoscortos Més~  Herramientas -" width="885" height="650" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/05.png" alt="ISAKMP (Protocolo de Asociacion de Seguridad y Gestion de Claves de Internet) es un" width="1334" height="753" loading="lazy" decoding="async"></figure>
+
+<h2 id="ike">Attacking IKE</h2>
+<p>IKE aggressive mode can leak a hash derived from the pre-shared key. <code>ike-scan</code> in aggressive mode retrieves it with <code>--pskcrack</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/06.png" alt="Stats: 0:00:18 elapsed; 0 hosts completed (1 up), 1 undergoing Service Scan" width="1012" height="401" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/07.png" alt="SA=(Enc=3DES Hash=SHA1 Group=2:modp1024 Auth=PSK LifeType=Seconds LifeDuration=28800)" width="1224" height="345" loading="lazy" decoding="async"></figure>
+<p>The output is a hash we can crack offline:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/08.png" alt="10.10.11.87 Aggressive Mode Handshake returned HDR=((CKY-R=9f9bf3611c5ed76b) SA=(Enc=3DES" width="1897" height="337" loading="lazy" decoding="async"></figure>
+<p>rockyou finds the PSK, and the same value is reused as the password of the <code>ike</code> user:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/09.png" alt="key freakingrockstarontheroad matches SHA1 hash 84f6ce7e6754936b261add4dd4fb8f9057793ele" width="1009" height="186" loading="lazy" decoding="async"></figure>
+<p>We log in over SSH:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/10.png" alt="The authenticity of host &#x27;10.10.11.87 (10.10.11.87)&#x27; can&#x27;t be established." width="1093" height="486" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/11.png" alt="uid=1001(ike) gid=1001(ike) groups=1001(ike),13(proxy)" width="715" height="115" loading="lazy" decoding="async"></figure>
+
+<h2 id="enum">Local enumeration</h2>
+<p>The socket list shows IPsec NAT-T (4500) and SMTP (25) bound locally:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/12.png" alt="Netid State Recv-Q Send-Q Local Address:Port Peer Address: P" width="1800" height="377" loading="lazy" decoding="async"></figure>
+<p>We look for files owned by interesting groups. The <code>proxy</code> group can write to logs, which opens the door to logrotate attacks:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/13.png" alt="ike@expressway:~$ find / -group &#x27;proxy&#x27; 2/dev/null  xargs ls -1" width="851" height="476" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/14.png" alt="drwxr-xr-x 2 proxy proxy 4096 Sep 16 16:02 ." width="845" height="243" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/15.png" alt="CAECEAPT EooWdy =™ LAt /JVdl /7 WY/ a3u i/ diiEss. Ve .-£-54" width="1011" height="317" loading="lazy" decoding="async"></figure>
+<p>linpeas confirms the cron jobs and the log paths:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/16.png" alt="/etc/cron.daily:" width="668" height="260" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/17.png" alt="(Access to session bus available)" width="1074" height="238" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/18.png" alt="= Available Sniffing Tools" width="501" height="109" loading="lazy" decoding="async"></figure>
+<p>Versions matter here. logrotate is old enough to be interesting:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/19.png" alt="k;@expresswa /;mp$ /usr;ssinilgarotate ——version-" width="757" height="248" loading="lazy" decoding="async"></figure>
+<p>And sudo is 1.9.17, which is exactly the range affected by CVE-2025-32463, the <code>chroot</code> option injection that allows arbitrary code execution as root:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/20.png" alt="Sudoers policy plugin version 1.9.17" width="493" height="207" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/21.png" alt="INIQO /7 INQBE-CERT / Alertatemprana / Vulnerabiidades / CVE-2025-32463" width="1249" height="383" loading="lazy" decoding="async"></figure>
+
+<h2 id="root">Root</h2>
+<p>We download the public exploit from the victim, since it cannot reach GitHub directly:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/22.png" alt="BN Clases WM Cursos B Bugbounty WM EIPT WM OSINT R Vulnerabilties" width="1364" height="951" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/23.png" alt="--2025-10-03 18:13:24-- https://github.com/MohamedKarrab/CVE-2025-32463/archive/refs/heads" width="1919" height="454" loading="lazy" decoding="async"></figure>
+<p>And run it:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/expressway/24.png" alt="ike@expressway:/tmp/CVE-2025-32463-main$ bash get_root.sh" width="719" height="198" loading="lazy" decoding="async"></figure>
+
+<h2 id="why">Why CVE-2025-32463 is serious</h2>
+<p>sudo's <code>-R/--chroot</code> option changes the root directory and then loads the NSS configuration from inside it. An attacker who can create a directory hierarchy can place a malicious <code>/etc/nsswitch.conf</code> and shared libraries there, and sudo loads them while still privileged. It only requires the ability to run <code>sudo</code> with <code>-R</code>, which sudoers rules often grant for convenience.</p>
+
+        </div>
+  </article>
+</body>
+</html>

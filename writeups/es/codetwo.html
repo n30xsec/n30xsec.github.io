@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es">
+<head><base href="../../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeTwo - n30xsec</title>
+<link rel="icon" type="image/svg+xml" href="assets/icons/n30xsec.svg?v=2">
+<meta name="robots" content="noindex">
+<meta name="description" content="CodeTwo, an easy Hack The Box machine: a Python sandbox escape, a SQLite hash crack, and npbackup-cli reading /root from an attacker config.">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/journal.css">
+<script type="module" src="js/journal.js"></script>
+</head>
+<body data-page="writeup">
+  <article class="report" lang="es" data-original-language="es">
+    <a class="back" href="writeups/">Writeups</a>
+    
+    <div class="writeup-header">
+          <div class="writeup-title-container">
+            <div>
+              <h1 class="writeup-title">CodeTwo</h1>
+
+              <div class="writeup-meta">
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <rect
+                      x="3"
+                      y="4"
+                      width="18"
+                      height="18"
+                      rx="2"
+                      ry="2"
+                    ></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <time datetime="2025-08-18">agosto 18, 2025</time>
+                </div>
+
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span>12 min de lectura</span>
+                </div>
+
+                <div class="meta-item">
+                  <span class="difficulty easy">Easy</span>
+                </div>
+
+                <div class="meta-item">
+                  <img src="assets/icons/htb-icon.svg" alt="Hack The Box" />
+                  <span>Hack The Box</span>
+                </div>
+              </div>
+
+              <div class="writeup-tags">
+                <span class="writeup-tag">Linux</span>
+                <span class="writeup-tag">Flask</span>
+                <span class="writeup-tag">Sandbox Escape</span>
+                <span class="writeup-tag">SQLite</span>
+                <span class="writeup-tag">Hash Cracking</span>
+                <span class="writeup-tag">npbackup</span>
+                <span class="writeup-tag">Privilege Escalation</span>
+              </div>
+            </div>
+
+            <img src="assets/images/writeups/codetwo/codetwo.png" alt="CodeTwo" class="machine-logo" />
+          </div>
+        </div>
+
+        <!-- Contenido del Write-up -->
+        <div class="writeup-content">
+<h2 id="recon">Reconocimiento</h2>
+<p>Code Two expone SSH y una app Flask en el 8000:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/01.png" alt="Starting Nmap 7.94SVN ( https://nmap.org ) at 2025-08-18 15:34 EDT" width="1174" height="484" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/02.png" alt="http://10.10.11.82:8000/ 200 OK CountryRESERVEDZZ, HTMLS, HTTPServergunicorn/26.6.4" width="1540" height="300" loading="lazy" decoding="async"></figure>
+<p>Como en el primer Code, es un editor online que ejecuta el código que pegas. El front guarda fragmentos y llama a un par de rutas:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/03.png" alt="8 Import bookmarks... (JParrot 05  Hack The Box J OSINT Services JVuln DB  Privacy and" width="1846" height="877" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/04.png" alt="document .getElenentByTd(* runButton ) .addeventListener ( click&#x27;, () =" width="990" height="658" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/05.png" alt="document .getElenentByTd(* saveButton&#x27;) .addeventListener(click’, () =" width="796" height="513" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/06.png" alt="docunent .queryselectorAll(.delete-code-btn&#x27;) . forach(button =" width="841" height="519" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/07.png" alt="from flask import Flask, render_template, request, redirect, url_for, session, jsonify, se" width="1196" height="332" loading="lazy" decoding="async"></figure>
+<p>Leyendo el código (la app es pequeña) aparecen los dos endpoints interesantes: <code>/download</code> y <code>/run_code</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/08.png" alt="return send_from_directory(directory=&#x27;/home/app/apj ic/! %tachmentﬂrue)" width="1174" height="106" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/09.png" alt="@app.route(&#x27;/run_code&#x27;, methods=&#x27;POST&#x27;)" width="560" height="145" loading="lazy" decoding="async"></figure>
+<p>El endpoint de ejecución usa la misma lista negra de palabras que Code y además filtra algunas cadenas de escape obvias:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/10.png" alt="without proper sanitization and security measures, as this could lead to remote code" width="800" height="256" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/11.png" alt="25 jun 2024 — A crtical vulnerabilty, CVE-2024-28397, i the js2py library exposes millons" width="860" height="674" loading="lazy" decoding="async"></figure>
+<p>El endpoint de descarga no valida nada, y ese es nuestro primer bug real:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/12.png" alt="VN AW" width="896" height="762" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/13.png" alt="if(item.__module__ subprocess &amp;% item.__name__ == Popen)" width="1213" height="630" loading="lazy" decoding="async"></figure>
+
+<h2 id="rce">Consiguiendo shell</h2>
+<p>Salimos del sandbox de Python con el mismo truco de introspección: llegamos a una subclase, a <code>__globals__</code> y construimos los nombres prohibidos en tiempo de ejecución. Confirmamos con un ping:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/14.png" alt="15:53:24.877997 IP 10.10.11.82  10.10.15.17: ICMP echo request, id 4, seq 1, length 64" width="959" height="247" loading="lazy" decoding="async"></figure>
+<p>Luego lo convertimos en reverse shell:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/15.png" alt="bash: cannot set terminal process group (863): Inappropriate ioctl for device" width="987" height="245" loading="lazy" decoding="async"></figure>
+<p>Caemos como <code>app</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/16.png" alt="-rw-r--r-- 1 app app 0 Aug 18 18:56 user.db" width="792" height="273" loading="lazy" decoding="async"></figure>
+
+<h2 id="marco">La base de datos y marco</h2>
+<p>La app guarda una base SQLite en <code>~/app/instance/users.db</code>. La sacamos y crackeamos los hashes:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/17.png" alt="SQLite version 3.40.1 2022-12-28 14:03:47" width="594" height="382" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/18.png" alt="Enter up to 20 non-salted hashes, one per line:" width="1472" height="500" loading="lazy" decoding="async"></figure>
+<p>Uno es de <code>marco</code>, un usuario local del sistema:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/19.png" alt="Failed to connect to https://changelogs.ubuntu.com/meta-release-1ts. Check your Internet c" width="1468" height="299" loading="lazy" decoding="async"></figure>
+<p>Cambiamos a marco y miramos sudo:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/20.png" alt="env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\" width="1276" height="198" loading="lazy" decoding="async"></figure>
+<p>Puede ejecutar <code>npbackup-cli</code> como root:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/21.png" alt="Message: Errno 13 Permission denied: &#x27;/var/log/npbackup-cli.log" width="1666" height="277" loading="lazy" decoding="async"></figure>
+
+<h2 id="npbackup">npbackup-cli</h2>
+<p>npbackup es un wrapper sobre restic. Leer el wrapper explica cómo se configura:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/22.png" alt="drwxr-x--- 2 root backups 4096 Apr 6 00:07 npbackup-cli" width="759" height="232" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/23.png" alt="marco@codetwo:~$ cat /usr/local/bin/npbackup-cli" width="896" height="310" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/24.png" alt="2025-08-18 20:09:35,529 :: INFO :: npbackup 3.0.1-1linux-UnknownBuildType-x64-legacy-publi" width="1678" height="159" loading="lazy" decoding="async"></figure>
+<p>Recibe un archivo de configuración, y esa configuración la controla el atacante. La configuración por defecto respalda <code>/home/app/app</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/25.png" alt="usage: npbackup-cli -h -c CONFIG_FILE --repo-name REPO_NAME --repo-group REPO_GROUP" width="1910" height="243" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/26.png" alt="marco@codetwo:" width="1705" height="142" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/27.png" alt="from npbackup.__main__ import main" width="1731" height="567" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/28.png" alt="# NPBackup default configuration" width="679" height="479" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/29.png" alt="__NPBACKUP__wd9051w9Y@p4ZYWmIXMqKHP81/phM1zI0YsL@1MIZ7IxNzQzOTEWMDCxL jM5NjQ@Mg8PDWEPDWBPD" width="1715" height="307" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/30.png" alt="--ctats STATS Get repositorv statistics. If snanshot id is agiven. onlv snanshot statist" width="1897" height="73" loading="lazy" decoding="async"></figure>
+<p>Listamos los snapshots disponibles:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/31.png" alt="2025-08-18 20:29:04,152 :: INFO :: npbackup 3.0.1-1linux-UnknownBuildType-x64-legacy-publi" width="1643" height="277" loading="lazy" decoding="async"></figure>
+<p>E inspeccionamos uno. Solo contiene la app, como era de esperar:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/32.png" alt="2025-08-18 20:30:14,713 INFO npbackup 3.0.1-1inux-UnknownBuildType-x64-legacy-public-3.8-1" width="1694" height="741" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/33.png" alt="audience: public" width="764" height="709" loading="lazy" decoding="async"></figure>
+<p>Así que escribimos nuestra propia configuración apuntando el backup a <code>/root</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/34.png" alt="2025-08-18 20:40:30,656 INFO :: npbackup 3.0.1- 1Lnux—UnknownBuleType—x64 legacy-public-3." width="1699" height="878" loading="lazy" decoding="async"></figure>
+<p>Ejecutamos el backup otra vez y esta vez todo se escribe como root:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/35.png" alt="marco@codetwo:~$ 1s -la /tmp/hey" width="707" height="325" loading="lazy" decoding="async"></figure>
+<p>El listado del repo confirma el nuevo snapshot:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/36.png" alt="2025-08-18 20:41:31,725 INFO :: npbackup 3.0.1- 1Lnux—UnknwnBuleType—xﬁA legacy-public-3.8" width="1676" height="351" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/37.png" alt="marco@codetwo:" width="1714" height="928" loading="lazy" decoding="async"></figure>
+<p>Desde la CLI volcamos un archivo del snapshot por ID, que es justo cómo leemos la clave SSH de root:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/38.png" alt="marco@codetwo:~$ sudo /usr/local/bin/npbackup-cli -c /tmp/conf.conf --dump /root/.ssh/id_r" width="1808" height="873" loading="lazy" decoding="async"></figure>
+<p>Después usamos la clave y somos root:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/codetwo/39.png" alt="kMV@RRqCVfcmReEI8S47F/JBg/e0TsWfUAAADBAPMSCFCNisrgbldvow@vdwKavtHyvoHz" width="1260" height="664" loading="lazy" decoding="async"></figure>
+
+<h2 id="why">Por qué el archivo de configuración es la vulnerabilidad</h2>
+<p>La herramienta está diseñada para correr como root y leer las rutas que le diga su configuración. No se valida que la configuración venga de un administrador ni se restringen los directorios que se pueden respaldar. Un backup es, por definición, una lectura privilegiada del sistema de archivos, así que dar ese poder a una configuración controlada por el usuario equivale a entregar root.</p>
+
+        </div>
+  </article>
+</body>
+</html>

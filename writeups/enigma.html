@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head><base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enigma - n30xsec</title>
+<link rel="icon" type="image/svg+xml" href="assets/icons/n30xsec.svg?v=2">
+<meta name="robots" content="noindex">
+<meta name="description" content="Enigma, an easy Hack The Box machine: subdomain discovery, IMAP credential reuse and an OliveTin RCE.">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/journal.css">
+<script type="module" src="js/journal.js"></script>
+</head>
+<body data-page="writeup">
+  <article class="report" lang="en" data-original-language="en">
+    <a class="back" href="writeups/">Writeups</a>
+    
+    <div class="writeup-header">
+          <div class="writeup-title-container">
+            <div>
+              <h1 class="writeup-title">Enigma</h1>
+
+              <div class="writeup-meta">
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <rect
+                      x="3"
+                      y="4"
+                      width="18"
+                      height="18"
+                      rx="2"
+                      ry="2"
+                    ></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <time datetime="2026-09-02">September 2, 2026</time>
+                </div>
+
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span>11 min read</span>
+                </div>
+
+                <div class="meta-item">
+                  <span class="difficulty easy">Easy</span>
+                </div>
+
+                <div class="meta-item">
+                  <img src="assets/icons/htb-icon.svg" alt="Hack The Box" />
+                  <span>Hack The Box</span>
+                </div>
+              </div>
+
+              <div class="writeup-tags">
+                <span class="writeup-tag">Linux</span>
+                <span class="writeup-tag">Subdomain Enumeration</span>
+                <span class="writeup-tag">IMAP</span>
+                <span class="writeup-tag">OliveTin</span>
+                <span class="writeup-tag">RCE</span>
+              </div>
+            </div>
+
+            <img src="assets/images/writeups/enigma/enigma.png" alt="Enigma" class="machine-logo" />
+          </div>
+        </div>
+
+        <!-- Contenido del Write-up -->
+        <div class="writeup-content">
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/01.png" alt=" nmap -p22,89,110,111,143,993,995,2049, 46685, 52743, 53361, 59869, 59999 -sCV 10.129.99." width="993" height="961" loading="lazy" decoding="async"></figure>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/02.png" alt=" _imap-capabilities: listed LOGIN-REFERRALS &lt;redacted&gt; IMAP4revl more ID ENABLE h" width="1512" height="596" loading="lazy" decoding="async"></figure>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/03.png" alt="Host enigma.htb:80 was resolved." width="898" height="487" loading="lazy" decoding="async"></figure>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/04.png" alt="g e  C Q Not Secure ~ http://enigma.htb w ©H &amp; @ =" width="1902" height="952" loading="lazy" decoding="async"></figure>
+          <p>We start by enumerating subdomains against the domain.</p>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/05.png" alt=" wfuzz -c -u http://enigma.htb/ -w /usr/share/Seclists/Discovery/DNS/subdomains-toplmilli" width="1435" height="490" loading="lazy" decoding="async"></figure>
+          <p>One comes back: a virtual host we hadn't seen before.</p>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/06.png" alt="http://maileel.enigma.htb 200 OK Bootstrap, Content-Languageen, Cookiesroundcube_sess" width="1920" height="180" loading="lazy" decoding="async"></figure>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/07.png" alt="Roundcube Webmail" width="1286" height="605" loading="lazy" decoding="async"></figure>
+          <p>I had a feeling about it.</p>
+          <p>With that host in hand, let's sweep the machine's other ports.</p>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/08.png" alt="A B ~/Academy/HTB/Machines/content" width="461" height="162" loading="lazy" decoding="async"></figure>
+          <p>Let's see what comes up.</p>
+          <p>We mount the share that appears.</p>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/09.png" alt=") sudo mount -t nfs 10.129.99.156:/ ./target-NES/ -o nolock" width="743" height="86" loading="lazy" decoding="async"></figure>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/10.png" alt="IA) @ ~/Academy/HTB/Machines/content/target-NFS/srv/nfs/onboarding" width="840" height="240" loading="lazy" decoding="async"></figure>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/11.png" alt="IT Department - New Employee System Access" width="578" height="472" loading="lazy" decoding="async"></figure>
+          <p>Credentials?</p>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/12.png" alt="d e  cC 1@ Not Secure  http://mail001.enigma.htb/?_task=mail&amp;_caps=pdf%3D1%2Cflash%3D0%2C" width="1913" height="777" loading="lazy" decoding="async"></figure>
+          <p>Indeed - there is a file with them.</p>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/13.png" alt="‘This program i free software; you can redistribute it and/or modify it under the terms of" width="752" height="171" loading="lazy" decoding="async"></figure>
+          <p>That's the version of the service.</p>
+          <p>Since IMAP is exposed, let's check whether those credentials work there too.</p>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/14.png" alt=" openssl s_client -connect 10.129.99.156:imaps" width="781" height="605" loading="lazy" decoding="async"></figure>
+          <p>We connect to the mailbox.</p>
+          <p>Let's log in.</p>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/15.png" alt="1 OK CAPABILITY IMAP4revl SASL-IR LOGIN-REFERRALS ID ENABLE IDLE SORT SORT=DISPLAY THREAD" width="1886" height="101" loading="lazy" decoding="async"></figure>
+          <p>And read what's inside: messages and mail.</p>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/16.png" alt="OK List completed (0.001 + 0.000 + 0.001 secs)." width="808" height="318" loading="lazy" decoding="async"></figure>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/17.png" alt="Return-Path: sarah@enigma.htb" width="1852" height="882" loading="lazy" decoding="async"></figure>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/18.png" alt="1 OK CAPABILITY IMAP4revl SASL-IR LOGIN-REFERRALS ID ENABLE IDLE SORT SORT=DISPLAY THREAD" width="906" height="101" loading="lazy" decoding="async"></figure>
+          <p>The same password is reused for sarah.</p>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/19.png" alt="OK List completed (2.011 + 0.000 + 0.010 secs)." width="892" height="311" loading="lazy" decoding="async"></figure>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/20.png" alt="Received: from enigma (localhost 127.0.0.1)" width="1080" height="712" loading="lazy" decoding="async"></figure>
+          <p>In the mail we find other credentials and a new subdomain.</p>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/21.png" alt="CICRTO Postgrade  ActiveDirectory CIRE  Cursos" width="1502" height="775" loading="lazy" decoding="async"></figure>
+          <p>This pattern looks familiar - the same app again.</p>
+          <p>Let's log in with the credentials we just obtained.</p>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/22.png" alt="Contractual rates" width="1888" height="897" loading="lazy" decoding="async"></figure>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/23.png" alt="The name means Manager of STA (Technical Assistance Service) open® and it was created for" width="1762" height="338" loading="lazy" decoding="async"></figure>
+          <p>Version 2.9.8 - old enough to go looking for known bugs.</p>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/24.png" alt="OpensTAManager  2.10 is vulnerable to an authenticated arbitrary fle upload that allows a" width="713" height="150" loading="lazy" decoding="async"></figure>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/25.png" alt="DICRTO D postgrade 0 ActiveDirectory (IRE  Cursos" width="1031" height="183" loading="lazy" decoding="async"></figure>
+          <p>And we get RCE.</p>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/26.png" alt="bash: cannot set terminal process group (1536): Inappropriate ioctl for device" width="881" height="210" loading="lazy" decoding="async"></figure>
+          <p>We are inside.</p>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/27.png" alt="1/ Impostazioni di base per 1'accesso al database" width="520" height="170" loading="lazy" decoding="async"></figure>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/28.png" alt=" id  username  password  email  idanagrafica  idgruppo  enabled  created_at  upda" width="1892" height="306" loading="lazy" decoding="async"></figure>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/29.png" alt="&lt;redacted&gt; &lt;redacted&gt;: bestfriends" width="792" height="198" loading="lazy" decoding="async"></figure>
+          <p>From there we escalated to haris.</p>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/30.png" alt="/0pt/0liveTin/0liveTin-1inux-amd64/README .md" width="842" height="607" loading="lazy" decoding="async"></figure>
+          <p>OliveTin catches my attention: it is a web panel that runs shell commands.</p>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/31.png" alt=" p-Bus session Bus Analysis (T1559.01)" width="952" height="177" loading="lazy" decoding="async"></figure>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/32.png" alt="hariseenigma:/$ /usr/local/bin/0OliveTin" width="1226" height="637" loading="lazy" decoding="async"></figure>
+          <p>So that OliveTin note must be what listens on port 1337.</p>
+          <p>Let's see what it actually is.</p>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/33.png" alt="ModolA Todo Imigenes Videos Noticias Maps Videoscortos Mas -  Heramientas -" width="1172" height="873" loading="lazy" decoding="async"></figure>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/34.png" alt="sorry, Javascript is required to use OliveTin./div" width="1920" height="1002" loading="lazy" decoding="async"></figure>
+          <p>We bring it to our machine to inspect it.</p>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/35.png" alt="CICRTO Postgrade  ActiveDirectory IRE JCursos" width="1886" height="966" loading="lazy" decoding="async"></figure>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/36.png" alt="comandos conocida como CVE-2026-27626. ® Kodem Security ™y National Institute of Standards" width="1063" height="672" loading="lazy" decoding="async"></figure>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/37.png" alt="https ://book. hacktricks .wiki/en/1inux -hardening/privilege-escalation/index . html#capa" width="920" height="146" loading="lazy" decoding="async"></figure>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/38.png" alt="drwxr-xI-x 3 www-data www-data 4096 Jun 23 14:14 /var/www/html/openstamanager/files/backup" width="916" height="102" loading="lazy" decoding="async"></figure>
+          <p>We find a PoC for that version and that's it.</p>
+          <figure class="writeup-image"><img src="assets/images/writeups/enigma/39.png" alt="Congratulations &amp;) NeoxX best of luck in capturing flags ahead!" width="866" height="495" loading="lazy" decoding="async"></figure>
+        </div>
+  </article>
+</body>
+</html>

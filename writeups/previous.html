@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head><base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Previous - n30xsec</title>
+<link rel="icon" type="image/svg+xml" href="assets/icons/n30xsec.svg?v=2">
+<meta name="robots" content="noindex">
+<meta name="description" content="Previous, a medium Hack The Box machine: a Next.js middleware auth bypass, an LFI that leaks .env, and terraform executing a swapped provider symlink as root.">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/journal.css">
+<script type="module" src="js/journal.js"></script>
+</head>
+<body data-page="writeup">
+  <article class="report" lang="en" data-original-language="en">
+    <a class="back" href="writeups/">Writeups</a>
+    
+    <div class="writeup-header">
+          <div class="writeup-title-container">
+            <div>
+              <h1 class="writeup-title">Previous</h1>
+
+              <div class="writeup-meta">
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <rect
+                      x="3"
+                      y="4"
+                      width="18"
+                      height="18"
+                      rx="2"
+                      ry="2"
+                    ></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <time datetime="2025-08-24">August 24, 2025</time>
+                </div>
+
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span>18 min read</span>
+                </div>
+
+                <div class="meta-item">
+                  <span class="difficulty medium">Medium</span>
+                </div>
+
+                <div class="meta-item">
+                  <img src="assets/icons/htb-icon.svg" alt="Hack The Box" />
+                  <span>Hack The Box</span>
+                </div>
+              </div>
+
+              <div class="writeup-tags">
+                <span class="writeup-tag">Linux</span>
+                <span class="writeup-tag">Next.js</span>
+                <span class="writeup-tag">Middleware Bypass</span>
+                <span class="writeup-tag">LFI</span>
+                <span class="writeup-tag">Terraform</span>
+                <span class="writeup-tag">Symlink</span>
+                <span class="writeup-tag">Privilege Escalation</span>
+              </div>
+            </div>
+
+            <img src="assets/images/writeups/previous/previous.png" alt="Previous" class="machine-logo" />
+          </div>
+        </div>
+
+        <!-- Contenido del Write-up -->
+        <div class="writeup-content">
+<h2 id="recon">Reconnaissance</h2>
+<p>Previous exposes SSH and a Next.js app on port 80:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/01.png" alt="Starting Nmap 7.94SVN ( https://nmap.org ) at 2025-08-24 19:17 EDT" width="1121" height="466" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/02.png" alt="http://10.10.11.83/ 302 Found CountryRESERVEDZZ, HTTPServerUbuntu Linuxnginx/1.18" width="1883" height="935" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/03.png" alt="Todo Imigenes Videos Noticias Videoscortos Web Libros  Mas ~" width="992" height="871" loading="lazy" decoding="async"></figure>
+<p>The stack is Next.js, and that matters because its middleware had a recent authentication-bypass CVE. Middleware is what commonly enforces auth before a route is served:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/04.png" alt="In the fast paced modern world we often forget about the past. PreviousJS is the right" width="1630" height="953" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/05.png" alt="itps:fsecurtyabs datadogha.com» . ~ Traduc esta pégina" width="972" height="437" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/06.png" alt="All versions of Next.js from 11.1.4 through 13.5.6, 14.x before 14.2.25, and 15.x before" width="1017" height="294" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/07.png" alt="2w URL(http://localhost:3000/api/auth”) ;tA&amp;1 . startswith(http)aa(" width="665" height="103" loading="lazy" decoding="async"></figure>
+<p>The bypass works by sending a special internal header, <code>x-middleware-subrequest</code>, which tells Next.js that the request already passed through middleware. If the app trusts that header, we skip the login check entirely:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/08.png" alt="Log in to access our closed beta!" width="1446" height="832" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/09.png" alt="JOSINT Services  Vuln DB J Privacy and Security J Learning Resources" width="1443" height="651" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/10.png" alt="Un middleware es una capa de software que funciona como un pegamento”" width="1262" height="524" loading="lazy" decoding="async"></figure>
+<p>We send it against a protected path, and the page renders:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/11.png" alt="affect the vulnerability. The exploitation remains the same, as the header check occurs" width="1051" height="641" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/12.png" alt="Pretty  Raw  Hex" width="1165" height="448" loading="lazy" decoding="async"></figure>
+<p>The page even says we are logged in:<label></label></p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/13.png" alt="Welcome to the documentation for PreviousJS. Get started with our comprehensive guides and" width="1637" height="787" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/14.png" alt="Logged in as g" width="233" height="135" loading="lazy" decoding="async"></figure>
+<p>Because the header is needed on every request, we add a match-and-replace rule in Burp and let the browser browse through it:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/15.png" alt="\  Regex/ text o match - leave blank to add 2 new header est: middleware:middleware:middl" width="941" height="250" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/16.png" alt="Start building with PreviousJS in just a few simple steps." width="862" height="498" loading="lazy" decoding="async"></figure>
+
+<h2 id="api">Fuzzing the API</h2>
+<p>With the middleware out of the way, we enumerate the API routes. There is an endpoint that looks like a file viewer:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/17.png" alt=") gobuster dir -u http://previous.htb/api/ -w /usr/share/SecLists/Discovery/Web-Content/di" width="1628" height="426" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/18.png" alt="-8 Import bookmarks... (JParrot 0S  Hack The Box J OSINT Services (3 ul" width="584" height="189" loading="lazy" decoding="async"></figure>
+<p>Static assets and the build manifest are reachable, which helps us discover real paths:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/19.png" alt="ptscript src=/_next/static/chunks/pages/index-a09t42904785092c. js defer=/script" width="1845" height="227" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/20.png" alt="ages:/,/_app,/_error,/docs  /docs/components /1ayout  /docs/conponents/sidebar" width="1614" height="107" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/21.png" alt="“/,/_app,/_error,/docs  /docs/conponents/layout,  /docs/conponents/sidebar ," width="1390" height="149" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/22.png" alt="-3 Import bookmarks... JParrot 05 JHack The Box J OSINT Services JVuln DB  Privacy an" width="1507" height="237" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/23.png" alt="35" width="1088" height="735" loading="lazy" decoding="async"></figure>
+<p>The parameter name is not obvious, so we fuzz it. The <code>download</code> route expects <code>example</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/24.png" alt="curl ‘&#x27;http://previous.htb/api/download?example=hello-world.ts&#x27; -H &#x27;x-middleware-subrequ" width="1561" height="231" loading="lazy" decoding="async"></figure>
+<p>And it does no normalization, so a traversal works:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/25.png" alt="curl ‘&#x27;http://previous.htb/api/download?example=../../../../../../etc/passwd&#x27; -H &#x27;x-midd" width="1699" height="491" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/26.png" alt="curl ‘http://previous.htb/api/download?example=../../../../../../etc/hosts&#x27; -H &#x27;x-middle" width="1692" height="262" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/27.png" alt="» curl &#x27;http://previous.htb/api/download?example=../examples/hello-world.ts&#x27; -H &#x27;x-middlew" width="1713" height="281" loading="lazy" decoding="async"></figure>
+<p>We read <code>/proc/self/environ</code> to learn how the process runs:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/28.png" alt="Warning: Binary output can mess up your terminal. Use --output - to tell curl to output" width="1863" height="173" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/29.png" alt="File: environ  BINARY" width="888" height="451" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/30.png" alt="lse, optimizeServerReact:true, useEarlyImport:false,viewTransition:false, :0,static" width="1823" height="910" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/31.png" alt="iditbotia_archiverBingbotBingPreviewapplebot  facebookexter:" width="621" height="111" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/32.png" alt="epAliveTimeout = parseInt(process.env.KEEP_ALIVE_TIMEOUT, 10)" width="1695" height="67" loading="lazy" decoding="async"></figure>
+<p>Then the app's own files: <code>package.json</code>, <code>.env</code>, and the server bundle. The <code>.env</code> is the one that matters:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/33.png" alt="» curl &#x27;http://previous.htb/api/download?example=../../../app/package.json&#x27; -H &#x27;x-middlewa" width="1664" height="688" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/34.png" alt="curl &#x27;http://previous.htb/api/download?example=../../../app/.env&#x27; -H &#x27;x-middleware-subre" width="1588" height="158" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/35.png" alt="@ =/home/lordvortex/Acadenia/naquinas/maquina/content » &amp; » took E9s » v  curl &#x27;http://pre" width="1919" height="184" loading="lazy" decoding="async"></figure>
+<p>We confirm the container's OS and the required files Next.js keeps:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/36.png" alt="Linux version 5.15.0-152-generic (buildd@lcy@2-amd64-094) (gcc (Ubuntu 11.4.0-1ubuntul~22." width="1918" height="169" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/37.png" alt="curl ‘http://previous.htb/api/download?example=../../../etc/issue&#x27; -H &#x27;x-middleware-subr" width="1608" height="222" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/38.png" alt="isExperimentalCompile: false" width="1131" height="687" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/39.png" alt="curl &#x27;http://previous.htb/api/download?example=../../../app/.next/server/pages-manifest." width="1883" height="435" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/40.png" alt="‘x-middleware-subrequest: middleware:middleware:middleware:middleware:middleware" width="1919" height="883" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/41.png" alt="“use strict”;(()=var e=;e.id=147,e.1ds=147,e.modules=1845: (e, t,n)=n.r(t),n.d(t," width="1917" height="292" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/42.png" alt="next.config.mjs (lo referencia tu nextConfig.configFileName )" width="679" height="403" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/43.png" alt="‘Como LFI normalmente no lista directorios, usa los manifests del punto" width="731" height="361" loading="lazy" decoding="async"></figure>
+<p>Files that are not directly listable in the bundle are still readable if we know the path - the build manifest told us the names:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/44.png" alt="* /proc/self/cud (esun symlink; te confirma el CWD real del" width="675" height="358" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/45.png" alt="curl &#x27;http://previous.htb/api/download?example=../../../app/.next/server/pages/api/auth/" width="1919" height="357" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/46.png" alt="“Password, §" width="1583" height="187" loading="lazy" decoding="async"></figure>
+<p>Inside we find the code for <code>/download</code>, which confirms the LFI, and credentials for jeremy:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/47.png" alt="Welcome to Ubuntu 22.04.5 LTS (GNU/Linux 5.15.0-152-generic x86_64)" width="1320" height="741" loading="lazy" decoding="async"></figure>
+
+<h2 id="terraform">Terraform to root</h2>
+<p>We SSH in as jeremy:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/48.png" alt="env_reset, env_delete+=PATH, mail_badpass, secure_path=/usr/local/sbin\:/u" width="833" height="345" loading="lazy" decoding="async"></figure>
+<p>His sudo rule allows running the <code>terraform</code> binary at a fixed path with <code>-chdir</code> into <code>/opt/examples</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/49.png" alt="root@previous:/opt/examples# 1ls" width="883" height="343" loading="lazy" decoding="async"></figure>
+<p>That directory contains a terraform config:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/50.png" alt="Todo Imagenes Videos Noticias Maps Videos cotos Web Mas ~ Herramientas ~" width="1304" height="639" loading="lazy" decoding="async"></figure>
+<p>Running <code>terraform console</code> is possible, but it does not give us code execution by itself:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/51.png" alt="root: $y$j9T$8eJygIdCszq.MydZo1X00$217WAGXSdeIEuvngad7Tm2YK6/7L.mTU.CiLfanB:20321:0:99999:" width="1168" height="946" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/52.png" alt="NhAAAAAWEAAQAAAYEAmxhpS4UBVdbNos rMXPuK zZRSbCOTgUHA/ Tp/Yb32hy iMyMT68Juwk" width="848" height="971" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/53.png" alt="System information as of Sun Aug 24 07:20:02 PM UTC 2025" width="1023" height="517" loading="lazy" decoding="async"></figure>
+<p>The clean path is <code>terraform apply</code> as root inside that directory:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/54.png" alt="The behavior may therefore not match any released version of the provider and applying cha" width="985" height="689" loading="lazy" decoding="async"></figure>
+<p>We re-check sudo and the paths involved:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/55.png" alt="lenv_reset, env_delete+=PATH, mail_badpass, secure_path=/usr/local/sbin\:/usr/1" width="867" height="224" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/56.png" alt="The behavior may therefore not match any released version of the provider and applying cha" width="1730" height="487" loading="lazy" decoding="async"></figure>
+<p>Terraform installs providers by executing them. The installed provider under <code>.terraform/providers/</code> is referenced through a symlink, and the config file itself is not writable - but the symlink is:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/57.png" alt="Lrwxrxrx 1 root root 76 Aug 21 18:16 Linux_ands4 - /root/terraforn.d/plugtns/previous.lit" width="1431" height="207" loading="lazy" decoding="async"></figure>
+<p>If we can repoint that symlink at a binary we control, terraform will execute it on the next <code>apply</code>, as root:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/58.png" alt="-rw-r--r-- 1 root root 3617 Aug 21 17:30 apt.extended_states.l1.gz" width="740" height="157" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/59.png" alt="2025/08/25" width="1446" height="329" loading="lazy" decoding="async"></figure>
+<p>That is the trick: we do not need to touch <code>main.tf</code>, only the link it resolves through:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/60.png" alt="If you are able to compromise a terraform file there are different ways you can perform RC" width="1033" height="86" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/61.png" alt="Terraform apply will be executed to apply all the changes, you can also abuse it to obtain" width="1093" height="633" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/62.png" alt="drwxr-xr-x 3 root root 4096 Aug 25 01:" width="730" height="287" loading="lazy" decoding="async"></figure>
+<p>With the symlink replaced, the next privileged <code>terraform apply</code> runs our binary as root:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/previous/63.png" alt="Lrwxrxrx 1 root root 76 Aug 21 18:16 Linux_ands4 - /root/terraforn.d/plugtns/previous.lit" width="1425" height="175" loading="lazy" decoding="async"></figure>
+
+<h2 id="why">Why the symlink works</h2>
+<p>Terraform treats provider binaries as executables and runs them with the privileges of whoever launched terraform. If the path it trusts resolves through a symlink that a lower-privileged user can rewrite, the trust is misplaced: validation happens on names and hashes, not on the resolved target at execution time.</p>
+
+        </div>
+  </article>
+</body>
+</html>

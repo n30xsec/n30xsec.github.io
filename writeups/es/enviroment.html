@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head><base href="../../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enviroment - n30xsec</title>
+<link rel="icon" type="image/svg+xml" href="assets/icons/n30xsec.svg?v=2">
+<meta name="robots" content="noindex">
+<meta name="description" content="Enviroment, a medium Hack The Box machine: Laravel debug exposure, an APP_ENV login bypass, SVG upload to RCE, and BASH_ENV privilege escalation.">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/journal.css">
+<script type="module" src="js/journal.js"></script>
+</head>
+<body data-page="writeup">
+  <article class="report" lang="es" data-original-language="es">
+    <a class="back" href="writeups/">Writeups</a>
+    
+    <div class="writeup-header">
+          <div class="writeup-title-container">
+            <div>
+              <h1 class="writeup-title">Enviroment</h1>
+
+              <div class="writeup-meta">
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <rect
+                      x="3"
+                      y="4"
+                      width="18"
+                      height="18"
+                      rx="2"
+                      ry="2"
+                    ></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <time datetime="2025-08-16">agosto 16, 2025</time>
+                </div>
+
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span>18 min de lectura</span>
+                </div>
+
+                <div class="meta-item">
+                  <span class="difficulty medium">Medium</span>
+                </div>
+
+                <div class="meta-item">
+                  <img src="assets/icons/htb-icon.svg" alt="Hack The Box" />
+                  <span>Hack The Box</span>
+                </div>
+              </div>
+
+              <div class="writeup-tags">
+                <span class="writeup-tag">Linux</span>
+                <span class="writeup-tag">Laravel</span>
+                <span class="writeup-tag">Debug Exposure</span>
+                <span class="writeup-tag">Auth Bypass</span>
+                <span class="writeup-tag">File Upload</span>
+                <span class="writeup-tag">RCE</span>
+                <span class="writeup-tag">BASH_ENV</span>
+              </div>
+            </div>
+
+            <img src="assets/images/writeups/enviroment/enviroment.png" alt="Enviroment" class="machine-logo" />
+          </div>
+        </div>
+
+        <!-- Contenido del Write-up -->
+        <div class="writeup-content">
+<h2 id="recon">Reconocimiento</h2>
+<p>Enviroment expone SSH y HTTP:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/01.png" alt="Starting Nmap 7.94SVN ( https://nmap.org ) at 2025-08-16 10:38 EDT" width="1000" height="445" loading="lazy" decoding="async"></figure>
+<p>El sitio es <code>environment.htb</code>, una landing de "salvemos el medio ambiente":</p>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/02.png" alt="http://environment.htb 200 0K CookiesXSRF-TOKEN,laravel session, CountryRESERVEDZZ" width="1919" height="119" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/03.png" alt="@ C O @ htpy//environment.htb/ &amp; o ® &amp;" width="1919" height="508" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/04.png" alt="Stay up to date with the latest announcements, and be informed of ways you can help us!" width="981" height="234" loading="lazy" decoding="async"></figure>
+<p>La fuerza bruta de directorios da algunos aciertos, incluido un panel de marketing:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/05.png" alt="53" width="859" height="565" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/06.png" alt="Starting gobuster in directory enumeration mode" width="975" height="349" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/07.png" alt="-8 Import bookmarks... JParrot 0S5  Hack The Box 3 OSINT Services JVuln DB J Privacy" width="1498" height="938" loading="lazy" decoding="async"></figure>
+<p>El stack es nginx delante de Laravel. Un reverse proxy delante de un framework es una fuente clásica de trucos de enrutado:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/08.png" alt="-8 Import bookmarks... JParrot 0S5  Hack The Box 3 OSINT Services JVuln DB J Privacy" width="1493" height="751" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/09.png" alt="8 Import bookmarks... (JParrot 05  Hack The Box J OSINT Services JVuln DB  Privacy and" width="1829" height="797" loading="lazy" decoding="async"></figure>
+<p>La versión de Laravel es 11.30.0, y la investigación pública lista tres bugs relevantes: fuga de credenciales por PDO en los logs, XSS en modo debug y la exposición habitual de la página de depuración:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/10.png" alt="Laravel applications can log sensitive information, including database credentials, into l" width="820" height="500" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/11.png" alt="8 Import bookmarks... (JParrot 05  Hack The Box J OSINT Services JVuln DB  Privacy and" width="1339" height="677" loading="lazy" decoding="async"></figure>
+
+<h2 id="debug">Abusando del debug y de APP_ENV</h2>
+<p>El manejo de <code>?--env=</code> en Laravel puede cambiar qué entorno carga la app. Con <code>production</code> obtenemos 404; con cualquier otra cosa, 403:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/12.png" alt="8 Import bookmarks... (JParrot 05  Hack The Box J OSINT Services JVuln DB  Privacy and" width="1323" height="322" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/13.png" alt="Another significant exploit in Laravel 11.30.0 is an argument injection vulnerability that" width="826" height="615" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/14.png" alt="application is in debug mode. Laravel fails to properly encode route parameters on error p" width="837" height="662" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/15.png" alt="Since APP_ENV is set to development and no --env argument is injected, neither the @produc" width="1121" height="502" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/16.png" alt="8 Import bookmarks... (JParrot 05  Hack The Box J OSINT Services JVuln DB  Privacy and" width="1248" height="1004" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/17.png" alt="8 Import bookmarks... (JParrot 05  Hack The Box J OSINT Services JVuln DB  Privacy and" width="1249" height="1004" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/18.png" alt="8 Import bookmarks... (JParrot 05  Hack The Box J OSINT Services JVuln DB  Privacy and" width="1268" height="702" loading="lazy" decoding="async"></figure>
+<p>Esa diferencia basta para fuzzear el nombre del entorno. También revisamos la ruta de logs expuesta bajo <code>/storage/logs</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/19.png" alt="bash © Copiar ¥ Editar" width="675" height="171" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/20.png" alt="8 Import bookmarks... (JParrot 05  Hack The Box J OSINT Services JVuln DB  Privacy and" width="1272" height="606" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/21.png" alt="8 Import bookmarks... (JParrot 05  Hack The Box J OSINT Services JVuln DB  Privacy and" width="1137" height="626" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/22.png" alt="8 Import bookmarks... (JParrot 05  Hack The Box J OSINT Services JVuln DB  Privacy and" width="1250" height="620" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/23.png" alt="-8 Import bookmarks... JParrot 0S5  Hack The Box 3 OSINT Services JVuln DB J Privacy" width="1334" height="770" loading="lazy" decoding="async"></figure>
+<p>Fuzzear <code>/storage/</code> encuentra el log y los assets de build, y un trabajo en cola que revela una ruta interna:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/24.png" alt=") gobuster dir -u http://environment.htb/storage/ -w /usr/share/SecLists/Discovery/Web-Con" width="1507" height="404" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/25.png" alt="llluminate\Foundation\Http\Kernel : 176" width="1392" height="288" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/26.png" alt="00:58:59 200 - 832B - /build/manifest.json" width="577" height="66" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/27.png" alt="-8 Import bookmarks... JParrot 0S JHack The Box JOSINT Services JVuln DB JP" width="655" height="718" loading="lazy" decoding="async"></figure>
+
+<h2 id="login">Bypass del login</h2>
+<p>El formulario tiene un campo <code>remember</code>. Enviar un valor que no espera dispara la página de debug de Laravel, y esa página vuelca la sesión y el entorno:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/28.png" alt="-8 Import bookmarks... JParrot 0S5  Hack The Box 3 OSINT Services JVuln DB J Privacy" width="1507" height="874" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/29.png" alt="User-Agent: Mozilla/s5.0 (Windows NT 10.0; rv:128.0) Gecko/20100101 Firefox/128.0" width="1547" height="591" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/30.png" alt="sdasdaremember=Test" width="210" height="66" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/31.png" alt="8 Import bookmarks... (JParrot 05  Hack The Box J OSINT Services JVuln DB  Privacy and" width="1727" height="901" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/32.png" alt="User-Agent: Mozilla/s5.0 (Windows NT 10.0; rv:128.0) Gecko/20100101 Firefox/128.0" width="1271" height="702" loading="lazy" decoding="async"></figure>
+<p>El volcado del entorno expone una variable llamada <code>preprod</code>, que autologuea la petición. Enviándola entramos al dashboard sin credenciales:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/33.png" alt="8 Import bookmarks... (JParrot 05  Hack The Box J OSINT Services JVuln DB  Privacy and" width="1919" height="1014" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/34.png" alt="Email: hish@environment.htb" width="1546" height="640" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/35.png" alt="Email: hish@environment.htb" width="1412" height="636" loading="lazy" decoding="async"></figure>
+
+<h2 id="upload">De subida SVG a RCE</h2>
+<p>El dashboard tiene subida de archivos. Acepta SVG, lo que es interesante: un SVG es XML, así que el XXE merece un intento, y PHP dentro del SVG también puede sobrevivir:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/36.png" alt="Content-Disposition: form-data; name=upload”; filename=fondo2.svg" width="1370" height="129" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/37.png" alt="22 Content-Disposition: form-data; name=upload”: filename=fondol.svg" width="1450" height="429" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/38.png" alt="-8 Import bookmark Parot 0S  Hack The Box J OSINT Services JVuln DB J Privacy and S" width="774" height="314" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/39.png" alt="1" width="1372" height="203" loading="lazy" decoding="async"></figure>
+<p>La validación es débil. Subimos un SVG que acaba como archivo PHP bajo <code>/storage/files/</code>, y el endpoint lo ejecuta:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/40.png" alt="-3) Import bookmarks... JParrot S  Hack The Box  OSINT Services 3Vuln DB  Privacy and" width="972" height="147" loading="lazy" decoding="async"></figure>
+<p>Conseguimos shell como <code>www-data</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/41.png" alt="bash: cannot set terminal process group (839): Inappropriate ioctl for device" width="921" height="278" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/42.png" alt="-rw-r--r-- 1 hish hish 430 Aug 16 16:45 keyvault.gpg" width="919" height="336" loading="lazy" decoding="async"></figure>
+
+<h2 id="hish">Backups, GPG y hish</h2>
+<p>El home de hish tiene una carpeta de backups y un directorio <code>.gnupg</code>, incluido <code>private-keys-v1.d</code>. O sea, los backups cifrados y las claves para abrirlos están ambos en disco:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/43.png" alt="=rwxr-xr-x 1 hish hish 1945 Jan 12 2025 3B966A35D4A711F02F64B80E464133BOFODBCBO4.key" width="1002" height="350" loading="lazy" decoding="async"></figure>
+<p>linpeas confirma las pistas habituales: manejo de PATH, tokens de sudo, archivos modificados bajo root y el directorio de logs:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/44.png" alt="https://book.hacktricks.wiki/en/linux-hardening/privilege-escalation/index .html#writable-" width="1084" height="126" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/45.png" alt="https://book.hacktricks.wiki/en/linux-hardening/privilege-escalation/index .html#open-port" width="1229" height="247" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/46.png" alt="https://book.hacktricks.wiki/en/linux-hardening/privilege-escalation/index . html#reusing-" width="1130" height="93" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/47.png" alt="——— Unexpected in root" width="391" height="181" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/48.png" alt="———— Modified interesting files in the last 5mins (limit 100)" width="1464" height="313" loading="lazy" decoding="async"></figure>
+<p>Leemos los logs de la aplicación buscando la cadena de conexión PDO, que filtra credenciales de la base:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/49.png" alt="-rw-r--r-- 1 www-data www-data 14 Jan 12 2025 .gitignore" width="756" height="224" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/50.png" alt="open the file and search for PDO-_construct(‘mysql:host=." width="693" height="80" loading="lazy" decoding="async"></figure>
+<p>La base SQLite que trae la app no aporta mucho:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/51.png" alt="SQLite version 3.40.1 2022-12-28 14:03:47" width="1636" height="373" loading="lazy" decoding="async"></figure>
+<p>Pero encontramos una nota pidiendo dinero para "descifrar" listas, una pista de que hay secretos cifrados en la máquina:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/52.png" alt="A Pay professionals to decrypt your remaining lists" width="1250" height="368" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/53.png" alt="www-data@environment:/home/hish$ 1s -la backup/" width="618" height="178" loading="lazy" decoding="async"></figure>
+<p>Creamos un directorio de trabajo y desciframos los backups con las claves de hish. Una de las entradas recuperadas es una contraseña reutilizada en un sitio:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/54.png" alt="www-data@environment:/home/hish$ gpg --homedir /tmp/hey/mygnupg --list-secret-keys" width="973" height="350" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/55.png" alt="www-data@environment:/home/hish$ gpg --homedir /tmp/hey/mygnupg --output /tmp/message.txt" width="1378" height="249" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/56.png" alt="www-data@environment:/home/hish$ su hish" width="544" height="193" loading="lazy" decoding="async"></figure>
+<p>Y es la de hish. Cambiamos a su usuario:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/57.png" alt="env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\" width="1522" height="263" loading="lazy" decoding="async"></figure>
+
+<h2 id="root">PATH hijacking con BASH_ENV</h2>
+<p><code>sudo -l</code> muestra que hish puede ejecutar un script de información del sistema como root. El script llama a comandos sin rutas absolutas, así que un PATH hijacking es el truco previsto:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/58.png" alt="### Checking disk usage for all filesystems ###" width="744" height="252" loading="lazy" decoding="async"></figure>
+<p>La trampa: sudo resetea <code>PATH</code>, así que dejar un binario falso en nuestro directorio no basta. Pero <code>BASH_ENV</code> sobrevive, y bash carga ese archivo al arrancar, así que metemos ahí el payload y se ejecuta dentro del contexto privilegiado:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/59.png" alt="echo -e \n### Displaying kernel ring buffer logs (dmesg) ###" width="882" height="464" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/enviroment/60.png" alt="hish@environment:~$ echo &#x27;/bin/bash&#x27;  /tmp/root.sh" width="671" height="225" loading="lazy" decoding="async"></figure>
+
+<h2 id="why">Por qué funciona BASH_ENV</h2>
+<p>Cuando sudo ejecuta un script de shell, limpia la mayor parte del entorno por seguridad, pero conserva algunas variables porque se consideran parte del arranque del shell. <code>BASH_ENV</code> lo lee bash no interactivo antes de ejecutar el script. Como el script corre como root, nuestro archivo también corre como root, sin necesidad de que el comando secuestrado esté en PATH.</p>
+
+        </div>
+  </article>
+</body>
+</html>

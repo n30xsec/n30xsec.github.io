@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head><base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planning - n30xsec</title>
+<link rel="icon" type="image/svg+xml" href="assets/icons/n30xsec.svg?v=2">
+<meta name="robots" content="noindex">
+<meta name="description" content="Planning, an easy Hack The Box machine: a Grafana 11.0.0 exploit, container credential theft, and a cron scheduler that runs as root.">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/journal.css">
+<script type="module" src="js/journal.js"></script>
+</head>
+<body data-page="writeup">
+  <article class="report" lang="en" data-original-language="en">
+    <a class="back" href="writeups/">Writeups</a>
+    
+    <div class="writeup-header">
+          <div class="writeup-title-container">
+            <div>
+              <h1 class="writeup-title">Planning</h1>
+
+              <div class="writeup-meta">
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <rect
+                      x="3"
+                      y="4"
+                      width="18"
+                      height="18"
+                      rx="2"
+                      ry="2"
+                    ></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <time datetime="2025-08-08">August 8, 2025</time>
+                </div>
+
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span>11 min read</span>
+                </div>
+
+                <div class="meta-item">
+                  <span class="difficulty easy">Easy</span>
+                </div>
+
+                <div class="meta-item">
+                  <img src="assets/icons/htb-icon.svg" alt="Hack The Box" />
+                  <span>Hack The Box</span>
+                </div>
+              </div>
+
+              <div class="writeup-tags">
+                <span class="writeup-tag">Linux</span>
+                <span class="writeup-tag">Grafana</span>
+                <span class="writeup-tag">RCE</span>
+                <span class="writeup-tag">Docker</span>
+                <span class="writeup-tag">Capabilities</span>
+                <span class="writeup-tag">Container Escape</span>
+                <span class="writeup-tag">Cron</span>
+              </div>
+            </div>
+
+            <img src="assets/images/writeups/planning/planning.png" alt="Planning" class="machine-logo" />
+          </div>
+        </div>
+
+        <!-- Contenido del Write-up -->
+        <div class="writeup-content">
+<h2 id="recon">Reconnaissance</h2>
+<p>Planning exposes SSH and HTTP, and the box starts with admin credentials: <code>admin</code> / <code>0D5oT70Fq13EvB5r</code>.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/01.png" alt="Starting Nmap 7.94SVN ( https://nmap.org ) at 2025-08-08 16:03 EDT" width="1042" height="427" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/02.png" alt="http://planning.htb 200 0K Bootstrap, CountryRESERVEDZZ, Emailinfo@planning.htb, H" width="1919" height="168" loading="lazy" decoding="async"></figure>
+<p>The site is an online education platform with an instructors page, which conveniently lists usernames:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/03.png" alt="8 Import bookmarks... (JParrot 05  Hack The Box J OSINT Services JVuln DB  Privacy and" width="1465" height="812" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/04.png" alt="Marketing Web Design Web Development" width="1395" height="621" loading="lazy" decoding="async"></figure>
+<p>The enrollment endpoint is the interactive part, so we poke at it. Sending a <code>&lt;script&gt;</code> knocks the page over, a JSON body removes the search results, and XML does the same - all signs that input is being processed server-side, but nothing that gives us code execution:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/05.png" alt="Please fill out this field." width="1034" height="586" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/06.png" alt="8 Import bookmarks... (JParrot 05  Hack The Box J OSINT Services JVuln DB  Privacy and" width="1157" height="403" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/07.png" alt="10" width="1423" height="524" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/08.png" alt="15 Upgrade-Insecure-Requests: 1 84 - Mostrar los resultados debajo de la barra de bisqued" width="1457" height="533" loading="lazy" decoding="async"></figure>
+
+<h2 id="grafana">Grafana</h2>
+<p>The usual subdomain wordlist is empty, so we switch dictionaries and fuzz again:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/09.png" alt="/usr/1lib/python3/dist-packages/wfuzz/__init__.py:34: UserWarning:Pycurl is not compiled a" width="1912" height="323" loading="lazy" decoding="async"></figure>
+<p>That finds <code>grafana.planning.htb</code>, and it is running Grafana 11.0.0:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/10.png" alt="O @ @ http/grafana.planning.htb/login" width="1493" height="1016" loading="lazy" decoding="async"></figure>
+<p>Grafana 11.0.0 has a public exploit chain where an admin account can be abused to run code. We have the admin credentials from the start of the box, so we do not need to create anything:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/11.png" alt="Todo Videos Imagenes Noticias Videoscortos Web Libros Mss +" width="850" height="740" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/12.png" alt="# Define the payload to create a reverse shell" width="1116" height="484" loading="lazy" decoding="async"></figure>
+<p>The PoC logs in and drops us a shell:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/13.png" alt="python poc.py --url http://grafana.planning.htb/ --username admin --password 0D50T7@Fq13" width="1487" height="696" loading="lazy" decoding="async"></figure>
+<p>We are root - but inside a Docker container:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/14.png" alt="Trwxrwxrwx 1 root root 9 Apr 4 12:42 .bash_history - /dev/null" width="833" height="299" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/15.png" alt="daemon daemon: /usr/sbin:/usr/sbin/nologin" width="929" height="521" loading="lazy" decoding="async"></figure>
+
+<h2 id="container">Inside the container</h2>
+<p>Grafana's configuration contains a signing secret, which is worth grabbing, and the container has a database:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/16.png" alt="UIWAT=AI=R 10 TOOL  TUOL 4990 Ndy 14 £9% P" width="544" height="743" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/17.png" alt="# current key provider used for envelope encryption, default to static value specified by" width="1175" height="160" loading="lazy" decoding="async"></figure>
+<p>We check our capabilities to understand how the container is configured:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/18.png" alt="root@7ce659d667d7:~/conf# awk &#x27;NR1" width="489" height="282" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/19.png" alt="https://book.hacktricks.wiki/en/linux-hardening/privilege-escalation/docker-security/docke" width="1741" height="207" loading="lazy" decoding="async"></figure>
+<p>linpeas also finds readable databases. We pull <code>grafana.db</code> over a raw TCP connection:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/20.png" alt="————— Searching tables inside readable .db/.sql/.sqlite files (limit 100)" width="941" height="101" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/21.png" alt="root@7ce659d667d7: /var/1ib/grafana# 1s -la" width="923" height="776" loading="lazy" decoding="async"></figure>
+<p>We also read <code>/etc/shadow</code>, combine it with <code>/etc/passwd</code>, and crack the hashes. The format is lower-case yescrypt, so keep that in mind when picking a mode:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/22.png" alt="enzo: $y$j9T$MGmYbG1BafRdCcNUS/nypmO$TV7 j31kIL9eL/5LNYbLUGKTiRYUjPhttzMAPxb129eA:20308:0:" width="1057" height="548" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/23.png" alt="@) Ewlordvortex/Academia/maquinas/maquina/content  &amp; D v" width="733" height="96" loading="lazy" decoding="async"></figure>
+<p>Capabilities again, this time with the full list in view:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/24.png" alt="root@7ce659d667d7: /proc# cat /proc/self/status  grep Cap" width="645" height="207" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/25.png" alt="root@7ce659d667d7: /proc# cat /proc/self/status  grep Cap" width="1919" height="499" loading="lazy" decoding="async"></figure>
+<p>Our set includes <code>CAP_DAC_OVERRIDE</code>, <code>CAP_SETUID</code>, <code>CAP_SETGID</code>, <code>CAP_SETFCAP</code> and others. That is enough to escape - the classic route is writing to the host's files, for example by adding a key to root's <code>authorized_keys</code>, since the container has the host filesystem paths exposed through the Docker socket... except here the socket is not mounted into our container.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/26.png" alt="You should check the capabilities of the container, if it has any of the following ones, y" width="1080" height="209" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/27.png" alt="In order to scape the docker container you could download the files /etc/shadow and /etc/p" width="1353" height="90" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/28.png" alt="root@7ce659d667d7:/tmp# ./shocker /root/.ssh/authorized_keys authorized_keys" width="859" height="261" loading="lazy" decoding="async"></figure>
+<p>We use a capability-abuse helper to write into root's <code>authorized_keys</code> on the host and land a shell on it:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/29.png" alt="AWS_AUTH_SESSION_DURATION=15m" width="1146" height="513" loading="lazy" decoding="async"></figure>
+
+<h2 id="enzo">enzo's password and port 8000</h2>
+<p>On the host there is something listening on port 8000 - a small app that asks for a password:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/30.png" alt="-3) Import bookmarks... JParrot S  Hack The Box JOSINT Services (3Vuln DB  Privacy an" width="1321" height="445" loading="lazy" decoding="async"></figure>
+<p>We already recovered a password from the container's files, and it is enzo's. It also works as root for that app:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/31.png" alt="name :Grafana backup,command:/usr/bin/docker save root_grafana -o /var/backups/gra" width="1913" height="242" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/32.png" alt="&#x27; TJHack The Box JOSINT Services JVuln DB  Privacy and Security JLearing Resources" width="1919" height="839" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/33.png" alt="fana.tar &amp; /ustibin/" width="850" height="661" loading="lazy" decoding="async"></figure>
+<p>The app assigns scheduled tasks, and they run as root. That is the final step: submit a cron entry that executes our command when it fires.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/34.png" alt="-rwsr-xr-x 1 root root 1446024 Mar 31 2024 ENSEER" width="736" height="214" loading="lazy" decoding="async"></figure>
+<p>We save it, wait for the scheduler, and we are root:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/planning/35.png" alt="=rwsr=xr=x 1 root root 144o00.4 Flar sl cU:4" width="505" height="133" loading="lazy" decoding="async"></figure>
+
+<h2 id="why">Why the chain works</h2>
+<p>Each piece is individually small. Grafana's exploit gives code execution in a container, whose password hashes are readable, so we crack a real user and pivot to the host. The host app then trusts a password we already have, and it also lets an authenticated user define scheduled tasks - so a compromised credential becomes root.</p>
+
+        </div>
+  </article>
+</body>
+</html>

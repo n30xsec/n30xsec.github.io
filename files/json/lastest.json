@@ -3,52 +3,1941 @@
     {
       "id": 1,
       "title": "Conversor",
-      "description": "Explotación de Path Traversal para ejecución remota de código y escalada a root mediante vulnerabilidad CVE en needrestart.",
+      "minutes": 20,
+      "os": "Linux",
+      "description": "Path traversal and privilege escalation in a Linux document converter.",
       "icon": "box",
-      "tags": ["Linux", "Web Exploitation", "Arbitrary File Upload", "Path Traversal", "Needrestart CVE"],
+      "tags": [
+        "Linux",
+        "Web Exploitation",
+        "Arbitrary File Upload",
+        "Path Traversal",
+        "Needrestart CVE"
+      ],
       "difficulty": "Easy",
       "platform": "HackTheBox",
       "link": "writeups/conversor.html",
       "date": "2025-11-04",
-      "status": "Completed"
+      "status": "Completed",
+      "descriptionEs": "Recorrido de directorios y escalada de privilegios en un conversor de documentos en Linux.",
+      "language": "en",
+      "bilingual": true,
+      "image": "assets/images/writeups/conversor/conversor.png"
     },
     {
       "id": 2,
       "title": "Imagery",
-      "description": "Abuso de XSS Injection para abusar de un LFI y command injection para obtener un RCE.",
+      "minutes": 20,
+      "os": "Linux",
+      "description": "A study of cross-site scripting, local file inclusion and command injection in a photo sharing app.",
       "icon": "box",
-      "tags": ["Linux", "XSS", "LFI", "Command Injection", "Charcol"],
+      "tags": [
+        "Linux",
+        "XSS",
+        "LFI",
+        "Command Injection",
+        "Charcol"
+      ],
       "difficulty": "Medium",
       "platform": "HackTheBox",
       "link": "writeups/imagery.html",
       "date": "2025-11-26",
-      "status": "Completed"
+      "status": "Completed",
+      "descriptionEs": "Análisis de XSS, inclusión local de archivos e inyección de comandos en una aplicación para compartir fotos.",
+      "language": "en",
+      "bilingual": true,
+      "image": "assets/images/writeups/imagery/imagery.png"
     },
     {
       "id": 3,
-      "title": "Próximamente",
-      "description": "Nuevos writeups de plataformas como HackTheBox, TryHackMe y desafíos de CTF. Mantente atento a las actualizaciones del portafolio.",
-      "icon": "clock",
-      "tags": ["Coming Soon"],
-      "difficulty": null,
-      "platform": "Various",
-      "link": null,
-      "date": null,
-      "status": "coming_soon"
+      "title": "Checkpoint",
+      "date": "2026-06-16",
+      "minutes": 14,
+      "platform": "HackTheBox",
+      "difficulty": "Medium",
+      "os": "Windows",
+      "tags": [
+        "Windows",
+        "Active Directory",
+        "VS Code Extension",
+        "BadSuccessor",
+        "dMSA",
+        "Kerberoasting",
+        "Volatility"
+      ],
+      "description": "Active Directory objects, developer tools and memory analysis on Windows.",
+      "descriptionEs": "Objetos de Active Directory, herramientas de desarrollo y análisis de memoria en Windows.",
+      "link": "writeups/checkpoint.html",
+      "image": "assets/images/writeups/checkpoint/checkpoint.png",
+      "language": "es",
+      "status": "Completed"
+    },
+    {
+      "id": 4,
+      "title": "Garfield",
+      "date": "2026-06-01",
+      "minutes": 38,
+      "platform": "HackTheBox",
+      "difficulty": "Hard",
+      "os": "Windows",
+      "tags": [
+        "Windows",
+        "Active Directory",
+        "RODC",
+        "RBCD",
+        "Golden Ticket",
+        "Kerberos",
+        "Ligolo"
+      ],
+      "description": "A look at Kerberos delegation and read-only domain controllers.",
+      "descriptionEs": "Delegación en Kerberos y controladores de dominio de solo lectura.",
+      "link": "writeups/garfield.html",
+      "image": "assets/images/writeups/garfield/garfield.png",
+      "language": "es",
+      "status": "Completed"
+    },
+    {
+      "id": 5,
+      "title": "Nimbus",
+      "date": "2026-08-31",
+      "minutes": 17,
+      "platform": "HackTheBox",
+      "difficulty": "Hard",
+      "os": "Linux",
+      "tags": [
+        "Linux",
+        "SSRF",
+        "AWS",
+        "SQS",
+        "Deserialización",
+        "Docker",
+        "Escape de contenedor",
+        "Privileged"
+      ],
+      "tagsEs": [
+        "Deserialización",
+        "Escape de contenedor"
+      ],
+      "description": "An AWS emulator, message queues, deserialization and container isolation.",
+      "descriptionEs": "Un emulador de AWS, colas de mensajes, deserialización y aislamiento de contenedores.",
+      "link": "writeups/nimbus.html",
+      "image": "assets/images/writeups/nimbus/nimbus.png",
+      "language": "es",
+      "status": "Completed"
+    },
+    {
+      "id": 6,
+      "title": "Pirate",
+      "date": "2026-08-17",
+      "minutes": 21,
+      "platform": "HackTheBox",
+      "difficulty": "Hard",
+      "os": "Windows",
+      "tags": [
+        "Windows",
+        "Active Directory",
+        "Kerberos",
+        "gMSA",
+        "NTLM Relay",
+        "RBCD",
+        "Shadow Credentials",
+        "SPN Hijacking"
+      ],
+      "description": "Service accounts and delegated permissions in an Active Directory domain.",
+      "descriptionEs": "Cuentas de servicio y permisos delegados en un dominio de Active Directory.",
+      "link": "writeups/pirate.html",
+      "image": "assets/images/writeups/pirate/pirate.png",
+      "language": "es",
+      "status": "Completed"
+    },
+    {
+      "id": 7,
+      "title": "Scaffold",
+      "date": "2026-09-05",
+      "minutes": 15,
+      "platform": "HackTheBox",
+      "difficulty": "Hard",
+      "os": "Windows",
+      "tags": [
+        "Windows",
+        "Active Directory",
+        "SMB",
+        "LDAP",
+        "MDT",
+        "XXE",
+        "Exfiltración"
+      ],
+      "description": "Windows deployment services, file shares and XML processing.",
+      "descriptionEs": "Servicios de despliegue en Windows, recursos compartidos y procesamiento de XML.",
+      "link": "writeups/scaffold.html",
+      "image": "assets/images/writeups/scaffold/scaffold.png",
+      "language": "es",
+      "status": "Completed"
+    },
+    {
+      "id": 8,
+      "title": "Cohort",
+      "date": "2026-09-07",
+      "minutes": 5,
+      "platform": "HackTheBox",
+      "difficulty": "Easy",
+      "os": "Linux",
+      "tags": [
+        "Linux",
+        "SSRF",
+        "Virtual Hosts",
+        "WebSocket",
+        "RCE",
+        "marimo",
+        "PackageKit",
+        "Privilege Escalation"
+      ],
+      "tagsEs": [
+        "Escalada de privilegios"
+      ],
+      "description": "Report validation, notebook access and Linux package permissions.",
+      "descriptionEs": "Validación de informes, acceso a cuadernos y permisos de paquetes en Linux.",
+      "link": "writeups/cohort.html",
+      "image": "assets/images/writeups/cohort/cohort.png",
+      "language": "es",
+      "bilingual": true,
+      "status": "Completed"
+    },
+    {
+      "id": 9,
+      "title": "Browsed",
+      "date": "2026-01-10",
+      "minutes": 20,
+      "platform": "HackTheBox",
+      "difficulty": "Medium",
+      "os": "Linux",
+      "tags": [
+        "Linux",
+        "SSRF",
+        "RCE",
+        "Privilege Escalation"
+      ],
+      "description": "Browsed · SSRF / RCE / Privilege Escalation",
+      "link": "writeups/browsed.html",
+      "image": "assets/images/writeups/browsed/browsed.png",
+      "language": "es",
+      "status": "Completed"
+    },
+    {
+      "id": 10,
+      "title": "CCTV",
+      "date": "2026-04-15",
+      "minutes": 16,
+      "platform": "HackTheBox",
+      "difficulty": "Easy",
+      "os": "Linux",
+      "tags": [
+        "Linux",
+        "SQL"
+      ],
+      "description": "CCTV · SQL",
+      "link": "writeups/cctv.html",
+      "image": "assets/images/writeups/cctv/cctv.png",
+      "language": "es",
+      "status": "Completed"
+    },
+    {
+      "id": 11,
+      "title": "DevHub",
+      "date": "2026-05-31",
+      "minutes": 16,
+      "platform": "HackTheBox",
+      "difficulty": "Medium",
+      "os": "Linux",
+      "tags": [
+        "Linux",
+        "RCE",
+        "Pivoting",
+        "Privilege Escalation"
+      ],
+      "description": "DevHub · RCE / Pivoting / Privilege Escalation",
+      "link": "writeups/devhub.html",
+      "image": "assets/images/writeups/devhub/devhub.png",
+      "language": "es",
+      "status": "Completed"
+    },
+    {
+      "id": 12,
+      "title": "Eighteen",
+      "date": "2025-12-03",
+      "minutes": 28,
+      "platform": "HackTheBox",
+      "difficulty": "Easy",
+      "os": "Windows",
+      "tags": [
+        "Windows",
+        "Active Directory",
+        "SMB",
+        "WinRM",
+        "SQL",
+        "Pivoting"
+      ],
+      "description": "Eighteen · Active Directory / SMB / WinRM / SQL / Pivoting",
+      "link": "writeups/eighteen.html",
+      "image": "assets/images/writeups/eighteen/eighteen.png",
+      "language": "es",
+      "status": "Completed"
+    },
+    {
+      "id": 13,
+      "title": "Enigma",
+      "date": "2026-09-02",
+      "minutes": 11,
+      "platform": "HackTheBox",
+      "difficulty": "Easy",
+      "os": "Windows",
+      "tags": [
+        "Windows",
+        "Active Directory",
+        "RCE"
+      ],
+      "description": "Enigma · Active Directory / RCE",
+      "link": "writeups/enigma.html",
+      "image": "assets/images/writeups/enigma/enigma.png",
+      "language": "es",
+      "status": "Completed"
+    },
+    {
+      "id": 14,
+      "title": "Facts",
+      "date": "2026-04-23",
+      "minutes": 14,
+      "platform": "HackTheBox",
+      "difficulty": "Easy",
+      "os": "Linux",
+      "tags": [
+        "Linux",
+        "AWS",
+        "LFI",
+        "Upload",
+        "Password Cracking"
+      ],
+      "description": "Facts · AWS / LFI / Upload / Password Cracking",
+      "link": "writeups/facts.html",
+      "image": "assets/images/writeups/facts/facts.png",
+      "language": "es",
+      "status": "Completed"
+    },
+    {
+      "id": 15,
+      "title": "Giveback",
+      "date": "2026-01-03",
+      "minutes": 26,
+      "platform": "HackTheBox",
+      "difficulty": "Medium",
+      "os": "Linux",
+      "tags": [
+        "Linux",
+        "Pivoting",
+        "Privilege Escalation"
+      ],
+      "description": "Giveback · Pivoting / Privilege Escalation",
+      "link": "writeups/giveback.html",
+      "image": "assets/images/writeups/giveback/giveback.png",
+      "language": "es",
+      "status": "Completed"
+    },
+    {
+      "id": 16,
+      "title": "Hacknet",
+      "date": "2026-01-05",
+      "minutes": 17,
+      "platform": "HackTheBox",
+      "difficulty": "Medium",
+      "os": "Linux",
+      "tags": [
+        "Linux",
+        "XSS",
+        "RCE",
+        "Password Cracking",
+        "Privilege Escalation"
+      ],
+      "description": "Hacknet · XSS / RCE / Password Cracking / Privilege Escalation",
+      "link": "writeups/hacknet.html",
+      "image": "assets/images/writeups/hacknet/hacknet.png",
+      "language": "es",
+      "status": "Completed"
+    },
+    {
+      "id": 17,
+      "title": "Interpreter",
+      "date": "2026-05-29",
+      "minutes": 17,
+      "platform": "HackTheBox",
+      "difficulty": "Medium",
+      "os": "Linux",
+      "tags": [
+        "Linux",
+        "RCE",
+        "Password Cracking",
+        "Privilege Escalation"
+      ],
+      "description": "Interpreter · RCE / Password Cracking / Privilege Escalation",
+      "link": "writeups/interpreter.html",
+      "image": "assets/images/writeups/interpreter/interpreter.png",
+      "language": "es",
+      "status": "Completed"
+    },
+    {
+      "id": 18,
+      "title": "MakeSense",
+      "date": "2026-09-05",
+      "minutes": 11,
+      "platform": "HackTheBox",
+      "difficulty": "Medium",
+      "os": "Windows",
+      "tags": [
+        "Windows",
+        "Active Directory",
+        "WordPress",
+        "XSS",
+        "Privilege Escalation"
+      ],
+      "description": "MakeSense · Active Directory / WordPress / XSS / Privilege Escalation",
+      "link": "writeups/makesense.html",
+      "image": "assets/images/writeups/makesense/makesense.png",
+      "language": "es",
+      "status": "Completed"
+    },
+    {
+      "id": 19,
+      "title": "Overwatch",
+      "date": "2026-05-06",
+      "minutes": 24,
+      "platform": "HackTheBox",
+      "difficulty": "Medium",
+      "os": "Windows",
+      "tags": [
+        "Windows",
+        "Active Directory",
+        "WinRM",
+        "SQL",
+        "RCE",
+        "Pivoting"
+      ],
+      "description": "Overwatch · Active Directory / WinRM / SQL / RCE / Pivoting",
+      "link": "writeups/overwatch.html",
+      "image": "assets/images/writeups/overwatch/overwatch.png",
+      "language": "es",
+      "status": "Completed"
+    },
+    {
+      "id": 20,
+      "title": "Paperwork",
+      "date": "2026-09-07",
+      "minutes": 17,
+      "platform": "HackTheBox",
+      "difficulty": "Easy",
+      "os": "Linux",
+      "tags": [
+        "Linux",
+        "Upload",
+        "Privilege Escalation"
+      ],
+      "description": "Paperwork · Upload / Privilege Escalation",
+      "link": "writeups/paperwork.html",
+      "image": "assets/images/writeups/paperwork/paperwork.png",
+      "language": "es",
+      "status": "Completed"
+    },
+    {
+      "id": 21,
+      "title": "Reactor",
+      "date": "2026-05-27",
+      "minutes": 6,
+      "platform": "HackTheBox",
+      "difficulty": "Easy",
+      "os": "Windows",
+      "tags": [
+        "Windows",
+        "Active Directory",
+        "RCE"
+      ],
+      "description": "Reactor · Active Directory / RCE",
+      "link": "writeups/reactor.html",
+      "image": "assets/images/writeups/reactor/reactor.png",
+      "language": "es",
+      "status": "Completed"
+    },
+    {
+      "id": 22,
+      "title": "Signed",
+      "date": "2025-11-22",
+      "minutes": 14,
+      "platform": "HackTheBox",
+      "difficulty": "Medium",
+      "os": "Windows",
+      "tags": [
+        "Windows",
+        "Active Directory",
+        "SQL",
+        "RCE",
+        "Privilege Escalation"
+      ],
+      "description": "Signed · Active Directory / SQL / RCE / Privilege Escalation",
+      "link": "writeups/signed.html",
+      "image": "assets/images/writeups/signed/signed.png",
+      "language": "es",
+      "status": "Completed"
+    },
+    {
+      "id": 23,
+      "title": "SmartHire",
+      "date": "2026-05-28",
+      "minutes": 8,
+      "platform": "HackTheBox",
+      "difficulty": "Medium",
+      "os": "Windows",
+      "tags": [
+        "Windows",
+        "Active Directory",
+        "Privilege Escalation"
+      ],
+      "description": "SmartHire · Active Directory / Privilege Escalation",
+      "link": "writeups/smarthire.html",
+      "image": "assets/images/writeups/smarthire/smarthire.png",
+      "language": "es",
+      "status": "Completed"
+    },
+    {
+      "id": 24,
+      "title": "EID",
+      "minutes": 21,
+      "os": "Linux",
+      "description": "EID, a Vulnyx machine: a Jinja2 SSTI behind a keyword filter, a pager abuse in a root script, and ACLs that turn www-data into a user.",
+      "icon": "box",
+      "tags": [
+        "Linux",
+        "Vulnyx",
+        "SSTI",
+        "Jinja2",
+        "WAF Bypass",
+        "ACL",
+        "Privilege Escalation"
+      ],
+      "difficulty": "Medium",
+      "platform": "Vulnyx",
+      "link": "writeups/eid.html",
+      "date": "2025-08-30",
+      "status": "Completed",
+      "language": "en",
+      "bilingual": false,
+      "image": "assets/images/writeups/eid/eid.png"
+    },
+    {
+      "id": 25,
+      "title": "Code",
+      "minutes": 8,
+      "os": "Linux",
+      "description": "Code, an easy Hack The Box machine: escaping a keyword-filtered Python sandbox and abusing a single-pass path filter in a backup script.",
+      "icon": "box",
+      "tags": [
+        "Linux",
+        "Python Sandbox Escape",
+        "Source Review",
+        "jq Bypass",
+        "Path Traversal",
+        "Privilege Escalation"
+      ],
+      "difficulty": "Easy",
+      "platform": "HackTheBox",
+      "link": "writeups/code.html",
+      "date": "2025-03-26",
+      "status": "Completed",
+      "language": "en",
+      "bilingual": false,
+      "image": "assets/images/writeups/code/code.png"
+    },
+    {
+      "id": 26,
+      "title": "Titanic",
+      "minutes": 16,
+      "os": "Linux",
+      "description": "Titanic, an easy Hack The Box machine: a Gitea leak, a path traversal that exposes the Gitea database, PBKDF2 cracking, and an ImageMagick AppImage hijack.",
+      "icon": "box",
+      "tags": [
+        "Linux",
+        "Flask",
+        "Gitea",
+        "Path Traversal",
+        "PBKDF2",
+        "ImageMagick",
+        "Privilege Escalation"
+      ],
+      "difficulty": "Easy",
+      "platform": "HackTheBox",
+      "link": "writeups/titanic.html",
+      "date": "2025-03-29",
+      "status": "Completed",
+      "language": "en",
+      "bilingual": false,
+      "image": "assets/images/writeups/titanic/titanic.png"
+    },
+    {
+      "id": 27,
+      "title": "EscapeTwo",
+      "minutes": 25,
+      "os": "Windows",
+      "description": "EscapeTwo, an easy Hack The Box machine: credentials hidden in spreadsheets, xp_cmdshell, WriteOwner over a CA account, Shadow Credentials and ESC4 into ESC1.",
+      "icon": "box",
+      "tags": [
+        "Windows",
+        "Active Directory",
+        "MSSQL",
+        "xp_cmdshell",
+        "Shadow Credentials",
+        "ADCS",
+        "ESC4",
+        "ESC1"
+      ],
+      "difficulty": "Easy",
+      "platform": "HackTheBox",
+      "link": "writeups/escapetwo.html",
+      "date": "2025-04-09",
+      "status": "Completed",
+      "language": "en",
+      "bilingual": false,
+      "image": "assets/images/writeups/escapetwo/escapetwo.png"
+    },
+    {
+      "id": 28,
+      "title": "Nocturnal",
+      "minutes": 16,
+      "os": "Linux",
+      "description": "Nocturnal, an easy Hack The Box machine: file-upload tricks, an ODT leaking credentials, a blacklist bypass into RCE, and ISPConfig CVE-2023-46818.",
+      "icon": "box",
+      "tags": [
+        "Linux",
+        "File Upload",
+        "LFI",
+        "Source Review",
+        "Command Injection",
+        "ISPConfig",
+        "Privilege Escalation"
+      ],
+      "difficulty": "Easy",
+      "platform": "HackTheBox",
+      "link": "writeups/nocturnal.html",
+      "date": "2025-04-25",
+      "status": "Completed",
+      "language": "en",
+      "bilingual": false,
+      "image": "assets/images/writeups/nocturnal/nocturnal.png"
+    },
+    {
+      "id": 29,
+      "title": "Cat",
+      "minutes": 28,
+      "os": "Linux",
+      "description": "Cat, a medium Hack The Box machine: a leaked .git, stored XSS for session theft, a blind SQLite injection, and a Gitea XSS-to-CSRF chain to root.",
+      "icon": "box",
+      "tags": [
+        "Linux",
+        "Source Review",
+        "XSS",
+        "Session Hijacking",
+        "SQL Injection",
+        "SQLite",
+        "Gitea",
+        "CSRF"
+      ],
+      "difficulty": "Medium",
+      "platform": "HackTheBox",
+      "link": "writeups/cat.html",
+      "date": "2025-04-26",
+      "status": "Completed",
+      "language": "en",
+      "bilingual": false,
+      "image": "assets/images/writeups/cat/cat.png"
+    },
+    {
+      "id": 30,
+      "title": "Outbound",
+      "minutes": 17,
+      "os": "Linux",
+      "description": "Outbound, an easy Hack The Box machine: a Roundcube deserialization RCE, decrypting stored IMAP passwords, and a symlink bug in below for root.",
+      "icon": "box",
+      "tags": [
+        "Linux",
+        "Roundcube",
+        "RCE",
+        "Docker",
+        "DES Decryption",
+        "Symlink",
+        "CVE-2025-27591"
+      ],
+      "difficulty": "Easy",
+      "platform": "HackTheBox",
+      "link": "writeups/outbound.html",
+      "date": "2025-07-24",
+      "status": "Completed",
+      "language": "en",
+      "bilingual": false,
+      "image": "assets/images/writeups/outbound/outbound.png"
+    },
+    {
+      "id": 31,
+      "title": "Certified",
+      "minutes": 20,
+      "os": "Windows",
+      "description": "Certified, a medium Hack The Box machine: WriteOwner escalations, Shadow Credentials, and an ESC9 certificate attack up to Administrator.",
+      "icon": "box",
+      "tags": [
+        "Windows",
+        "Active Directory",
+        "Kerberoasting",
+        "Shadow Credentials",
+        "ADCS",
+        "ESC9",
+        "BloodHound"
+      ],
+      "difficulty": "Medium",
+      "platform": "HackTheBox",
+      "link": "writeups/certified.html",
+      "date": "2025-08-03",
+      "status": "Completed",
+      "language": "en",
+      "bilingual": false,
+      "image": "assets/images/writeups/certified/certified.png"
+    },
+    {
+      "id": 32,
+      "title": "Administrator",
+      "minutes": 15,
+      "os": "Windows",
+      "description": "Administrator, a medium Hack The Box machine: chained ACL abuses, a Password Safe database, and Kerberoasting an account with DCSync rights.",
+      "icon": "box",
+      "tags": [
+        "Windows",
+        "Active Directory",
+        "ACL Abuse",
+        "GenericAll",
+        "Kerberoasting",
+        "DCSync",
+        "PowerView"
+      ],
+      "difficulty": "Medium",
+      "platform": "HackTheBox",
+      "link": "writeups/administrator.html",
+      "date": "2025-08-04",
+      "status": "Completed",
+      "language": "en",
+      "bilingual": false,
+      "image": "assets/images/writeups/administrator/administrator.png"
+    },
+    {
+      "id": 33,
+      "title": "Editor",
+      "minutes": 12,
+      "os": "Linux",
+      "description": "Editor, an easy Hack The Box machine: an XWiki RCE, database credentials reused by a user, and a PATH hijack against netdata's ndsudo.",
+      "icon": "box",
+      "tags": [
+        "Linux",
+        "XWiki",
+        "RCE",
+        "Source Review",
+        "PATH Hijacking",
+        "netdata",
+        "Privilege Escalation"
+      ],
+      "difficulty": "Easy",
+      "platform": "HackTheBox",
+      "link": "writeups/editor.html",
+      "date": "2025-08-07",
+      "status": "Completed",
+      "language": "en",
+      "bilingual": false,
+      "image": "assets/images/writeups/editor/editor.png"
+    },
+    {
+      "id": 34,
+      "title": "Planning",
+      "minutes": 11,
+      "os": "Linux",
+      "description": "Planning, an easy Hack The Box machine: a Grafana 11.0.0 exploit, container credential theft, and a cron scheduler that runs as root.",
+      "icon": "box",
+      "tags": [
+        "Linux",
+        "Grafana",
+        "RCE",
+        "Docker",
+        "Capabilities",
+        "Container Escape",
+        "Cron"
+      ],
+      "difficulty": "Easy",
+      "platform": "HackTheBox",
+      "link": "writeups/planning.html",
+      "date": "2025-08-08",
+      "status": "Completed",
+      "language": "en",
+      "bilingual": false,
+      "image": "assets/images/writeups/planning/planning.png"
+    },
+    {
+      "id": 35,
+      "title": "Artificial",
+      "minutes": 17,
+      "os": "Linux",
+      "description": "Artificial, an easy Hack The Box machine: a malicious Keras model for RCE, cracking a SQLite user hash, and Backrest restores running as root.",
+      "icon": "box",
+      "tags": [
+        "Linux",
+        "Keras",
+        "TensorFlow",
+        "CVE-2025-1550",
+        "SQLite",
+        "Backrest",
+        "Privilege Escalation"
+      ],
+      "difficulty": "Easy",
+      "platform": "HackTheBox",
+      "link": "writeups/artificial.html",
+      "date": "2025-08-13",
+      "status": "Completed",
+      "language": "en",
+      "bilingual": false,
+      "image": "assets/images/writeups/artificial/artificial.png"
+    },
+    {
+      "id": 36,
+      "title": "Enviroment",
+      "minutes": 18,
+      "os": "Linux",
+      "description": "Enviroment, a medium Hack The Box machine: Laravel debug exposure, an APP_ENV login bypass, SVG upload to RCE, and BASH_ENV privilege escalation.",
+      "icon": "box",
+      "tags": [
+        "Linux",
+        "Laravel",
+        "Debug Exposure",
+        "Auth Bypass",
+        "File Upload",
+        "RCE",
+        "BASH_ENV"
+      ],
+      "difficulty": "Medium",
+      "platform": "HackTheBox",
+      "link": "writeups/enviroment.html",
+      "date": "2025-08-16",
+      "status": "Completed",
+      "language": "en",
+      "bilingual": false,
+      "image": "assets/images/writeups/enviroment/enviroment.png"
+    },
+    {
+      "id": 37,
+      "title": "CodeTwo",
+      "minutes": 12,
+      "os": "Linux",
+      "description": "CodeTwo, an easy Hack The Box machine: a Python sandbox escape, a SQLite hash crack, and npbackup-cli reading /root from an attacker config.",
+      "icon": "box",
+      "tags": [
+        "Linux",
+        "Flask",
+        "Sandbox Escape",
+        "SQLite",
+        "Hash Cracking",
+        "npbackup",
+        "Privilege Escalation"
+      ],
+      "difficulty": "Easy",
+      "platform": "HackTheBox",
+      "link": "writeups/codetwo.html",
+      "date": "2025-08-18",
+      "status": "Completed",
+      "language": "en",
+      "bilingual": false,
+      "image": "assets/images/writeups/codetwo/codetwo.png"
+    },
+    {
+      "id": 38,
+      "title": "Fluffy",
+      "minutes": 26,
+      "os": "Windows",
+      "description": "Fluffy, an easy Hack The Box machine: a writable IT share, NTLM coercion, Shadow Credentials, and ESC16 on the CA up to Domain Admin.",
+      "icon": "box",
+      "tags": [
+        "Windows",
+        "Active Directory",
+        "NTLM Coercion",
+        "Shadow Credentials",
+        "ADCS",
+        "ESC16",
+        "BloodHound"
+      ],
+      "difficulty": "Easy",
+      "platform": "HackTheBox",
+      "link": "writeups/fluffy.html",
+      "date": "2025-08-18",
+      "status": "Completed",
+      "language": "en",
+      "bilingual": false,
+      "image": "assets/images/writeups/fluffy/fluffy.png"
+    },
+    {
+      "id": 39,
+      "title": "Era",
+      "minutes": 24,
+      "os": "Linux",
+      "description": "Era, a medium Hack The Box machine: an IDOR, security-question abuse to take admin, an ssh2 wrapper for RCE, and a reusable ELF signature for root.",
+      "icon": "box",
+      "tags": [
+        "Linux",
+        "IDOR",
+        "SQLite",
+        "Security Questions",
+        "SSRF",
+        "PHP",
+        "ELF Signature",
+        "Privilege Escalation"
+      ],
+      "difficulty": "Medium",
+      "platform": "HackTheBox",
+      "link": "writeups/era.html",
+      "date": "2025-08-20",
+      "status": "Completed",
+      "language": "en",
+      "bilingual": false,
+      "image": "assets/images/writeups/era/era.png"
+    },
+    {
+      "id": 40,
+      "title": "TombWatcher",
+      "minutes": 21,
+      "os": "Windows",
+      "description": "TombWatcher, a medium Hack The Box machine: targeted Kerberoasting, a gMSA dump, and inheriting GenericAll over an OU to reach Administrator.",
+      "icon": "box",
+      "tags": [
+        "Windows",
+        "Active Directory",
+        "Kerberoasting",
+        "gMSA",
+        "ADCS",
+        "Shadow Credentials",
+        "OU Abuse"
+      ],
+      "difficulty": "Medium",
+      "platform": "HackTheBox",
+      "link": "writeups/tombwatcher.html",
+      "date": "2025-08-22",
+      "status": "Completed",
+      "language": "en",
+      "bilingual": false,
+      "image": "assets/images/writeups/tombwatcher/tombwatcher.png"
+    },
+    {
+      "id": 41,
+      "title": "Previous",
+      "minutes": 18,
+      "os": "Linux",
+      "description": "Previous, a medium Hack The Box machine: a Next.js middleware auth bypass, an LFI that leaks .env, and terraform executing a swapped provider symlink as root.",
+      "icon": "box",
+      "tags": [
+        "Linux",
+        "Next.js",
+        "Middleware Bypass",
+        "LFI",
+        "Terraform",
+        "Symlink",
+        "Privilege Escalation"
+      ],
+      "difficulty": "Medium",
+      "platform": "HackTheBox",
+      "link": "writeups/previous.html",
+      "date": "2025-08-24",
+      "status": "Completed",
+      "language": "en",
+      "bilingual": false,
+      "image": "assets/images/writeups/previous/previous.png"
+    },
+    {
+      "id": 42,
+      "title": "Puppy",
+      "minutes": 15,
+      "os": "Windows",
+      "description": "Puppy, a medium Hack The Box machine: a KeePass database, GenericAll over a user, and DPAPI credentials that lead to DCSync.",
+      "icon": "box",
+      "tags": [
+        "Windows",
+        "Active Directory",
+        "KeePass",
+        "GenericAll",
+        "DPAPI",
+        "DCSync",
+        "NFS"
+      ],
+      "difficulty": "Medium",
+      "platform": "HackTheBox",
+      "link": "writeups/puppy.html",
+      "date": "2025-08-28",
+      "status": "Completed",
+      "language": "en",
+      "bilingual": false,
+      "image": "assets/images/writeups/puppy/puppy.png"
+    },
+    {
+      "id": 43,
+      "title": "Sandwich",
+      "minutes": 16,
+      "os": "Linux",
+      "description": "Sandwich, a Vulnyx machine: predictable UUID v1 password reset tokens, a sandwich attack for account takeover, and chvt abuse for root.",
+      "icon": "box",
+      "tags": [
+        "Linux",
+        "Vulnyx",
+        "UUID v1",
+        "Password Reset",
+        "Webmail",
+        "chvt",
+        "Privilege Escalation"
+      ],
+      "difficulty": "Medium",
+      "platform": "Vulnyx",
+      "link": "writeups/sandwich.html",
+      "date": "2025-09-03",
+      "status": "Completed",
+      "language": "en",
+      "bilingual": false,
+      "image": "assets/images/writeups/sandwich/sandwich.png"
+    },
+    {
+      "id": 44,
+      "title": "Soulmate",
+      "minutes": 17,
+      "os": "Linux",
+      "description": "Soulmate, an easy Hack The Box machine: a CrushFTP auth bypass, a webshell through its VFS, and CVE-2025-32433 against Erlang SSH.",
+      "icon": "box",
+      "tags": [
+        "Linux",
+        "CrushFTP",
+        "Auth Bypass",
+        "CVE-2025-31161",
+        "Webshell",
+        "Erlang",
+        "CVE-2025-32433"
+      ],
+      "difficulty": "Easy",
+      "platform": "HackTheBox",
+      "link": "writeups/soulmate.html",
+      "date": "2025-09-06",
+      "status": "Completed",
+      "language": "en",
+      "bilingual": false,
+      "image": "assets/images/writeups/soulmate/soulmate.png"
+    },
+    {
+      "id": 45,
+      "title": "Expressway",
+      "minutes": 7,
+      "os": "Linux",
+      "description": "Expressway, an easy Hack The Box machine: an IKE pre-shared key leak, password reuse for SSH, and CVE-2025-32463 for root.",
+      "icon": "box",
+      "tags": [
+        "Linux",
+        "IPsec",
+        "IKE",
+        "PSK Cracking",
+        "Password Reuse",
+        "sudo",
+        "CVE-2025-32463"
+      ],
+      "difficulty": "Easy",
+      "platform": "HackTheBox",
+      "link": "writeups/expressway.html",
+      "date": "2025-10-03",
+      "status": "Completed",
+      "language": "en",
+      "bilingual": false,
+      "image": "assets/images/writeups/expressway/expressway.png"
     }
   ],
   "blogs": [
     {
       "id": 1,
-      "title": "Próximamente",
-      "description": "Iré documentando mis experiencias y aprendizajes en el mundo del hacking y la ciberseguridad.",
-      "icon": "clock",
-      "tags": ["Coming Soon"],
-      "category": "Tutorial",
-      "link": "#",
-      "date": "2024-08-20",
-      "readTime": "10 min",
-      "status": "coming_soon"
+      "slug": "ejpt",
+      "title": "How I passed the eJPTv2: exam, price and what I would do again",
+      "titleEs": "Cómo aprobé el eJPTv2: examen, precio y qué volvería a hacer",
+      "description": "My experience with INE's eJPT: the 48-hour practical exam, the $124.50 bundle, how I prepared, the references I used and the checklist I would keep.",
+      "descriptionEs": "Mi experiencia con el eJPT de INE: el examen práctico de 48 horas, el bundle de $124,50, cómo me preparé, las referencias que usé y el checklist que mantendría.",
+      "date": "2026-12-13",
+      "status": "Completed",
+      "category": "Certifications",
+      "language": "en",
+      "bilingual": true,
+      "minutes": 8,
+      "image": "assets/images/certifications/ejpt.jpg",
+      "body": [
+        [
+          "image",
+          "assets/images/certifications/ejpt.jpg",
+          "eJPT certificate awarded to Alan Chalco Zambrano on January 2, 2026"
+        ],
+        [
+          "facts",
+          [
+            [
+              "Exam",
+              "eJPTv2 - Junior Penetration Tester"
+            ],
+            [
+              "Issuer",
+              "INE Security"
+            ],
+            [
+              "List price",
+              "$249 (eJPT + 3 months of Fundamentals)"
+            ],
+            [
+              "What I paid",
+              "$124.50, 50% off in the 2025 holiday sales"
+            ],
+            [
+              "Certificate",
+              "2 January 2026"
+            ],
+            [
+              "Format",
+              "48 hours, unproctored, open-book"
+            ],
+            [
+              "Validity",
+              "3 years"
+            ],
+            [
+              "Official page",
+              "[eJPT at INE](https://ine.com/security/certifications/ejpt-certification)"
+            ]
+          ]
+        ],
+        [
+          "p",
+          "I passed the eJPT on 2 January 2026, and it was my first industry certification. I had been studying on my own for about a year, so the exam was less about learning something new and more about proving that I could run a complete pentest without someone holding my hand. This is how the exam works, what I paid, how I prepared, and what I would do again."
+        ],
+        [
+          "h2",
+          "Price: what the bundle includes and what I paid"
+        ],
+        [
+          "p",
+          "The package I bought was the eJPT plus three months of Fundamentals, listed at $249. I paid $124.50, exactly 50% off. INE ran a Halloween flash sale on 28 October 2025 with 50% off certifications and bundles, and a Black Friday Mega Sale from 21 November to 4 December 2025 with the same 50% on certifications. My certificate was issued on 2 January 2026, so the purchase fell inside that end-of-year window."
+        ],
+        [
+          "p",
+          "The bundle included the exam voucher and the Fundamentals course, with access until 30 January 2026. That course was my main preparation material and the voucher is what I redeemed after finishing it."
+        ],
+        [
+          "p",
+          "One detail worth knowing before buying: according to INE, a regular voucher expires 180 days after purchase, and if you fail there is a free retake that has to be completed within 14 days and before the voucher expires. Results are auto-graded and usually arrive within hours, and the certification is valid for three years. If you are paying full price, wait: INE runs sales often enough that paying list price is almost optional."
+        ],
+        [
+          "h2",
+          "Where I was starting from"
+        ],
+        [
+          "p",
+          "I started learning cybersecurity when I was 19. In 2025, the year I got the eJPT, I was 20, so I had roughly a year of self-study behind me. I was also studying software engineering, which meant programming and some networking were not new to me, and that definitely made the beginning easier."
+        ],
+        [
+          "p",
+          "I started with S4vitar's academy, [Hack4u](https://hack4u.io/). Marcelo Vázquez explains Linux, the basics of hacking and the tooling in a very didactic way, and it is a good starting point if you have never touched any of this. The courses are practical and easy to follow, and for me they were the difference between watching random videos and actually understanding what I was doing."
+        ],
+        [
+          "p",
+          "After that I spent a lot of time watching machine walkthroughs on his second channel, [S4viSinFiltro](https://www.youtube.com/@S4viSinFiltro), taking notes as I went and then solving machines on my own. His main channel, [S4vitar](https://www.youtube.com/@s4vitar), is also useful for the longer sessions and for seeing how he approaches a box from scratch."
+        ],
+        [
+          "p",
+          "I worked through VulnHub and TheHackersLabs machines following [beafn28's eJPT preparation list](https://beafn28.gitbook.io/beafn28/preparar-ejptv2/maquinas), and I had also started solving easy and medium Hack The Box boxes. Solving many machines is what actually gives you a methodology: after a while you stop staring at the screen and start following a checklist."
+        ],
+        [
+          "p",
+          "Then I went through INE's complete Fundamentals course that came with the bundle, taking notes for every topic, and I took the exam once I had finished it."
+        ],
+        [
+          "h2",
+          "What the exam is actually like"
+        ],
+        [
+          "p",
+          "The questions are tied to the work you do in the lab, so you answer by hacking rather than by memorising."
+        ],
+        [
+          "p",
+          "At the time I took it the exam had 35 questions. INE updated it on 26 March 2026 and raised the bank to 45 while keeping the 48-hour format. The passing score was 70% overall with minimums per domain. It is not proctored and it is open-book, and you can pause, sleep and come back inside the 48-hour window. That alone removes a lot of pressure compared with a single locked sitting."
+        ],
+        [
+          "p",
+          "The machine INE gives you for the lab does not have internet access, so you cannot download tools from the exam host. You have to work with what is already installed and know how to use it well. Metasploit and sqlmap are allowed, and being open-book refers to your own side, your notes and your browser outside the lab, not to the attack host."
+        ],
+        [
+          "p",
+          "Some hosts require privilege escalation, and at least one part of my chain required pivoting, which is exactly why the networking and Metasploit routing sections matter. The exam expects you to enumerate, find vulnerabilities in services, exploit them and keep moving, not to follow a fixed script."
+        ],
+        [
+          "h2",
+          "What I would study again"
+        ],
+        [
+          "ul",
+          [
+            "SQL injection",
+            "Privilege escalation on Linux and Windows",
+            "CMS testing: WordPress, Drupal and similar",
+            "Pivoting with Metasploit, adding routes and port forwarding",
+            "Enumerating vulnerabilities in services",
+            "nmap and the rest of the discovery workflow",
+            "Webshells",
+            "LFI and RFI"
+          ]
+        ],
+        [
+          "p",
+          "The INE course covers all of it, and the labs are close enough to the exam environment that they are worth doing properly instead of skimming. If you only have time for one thing, make it enumeration and privilege escalation, because almost everything else builds on those two."
+        ],
+        [
+          "h2",
+          "Advice"
+        ],
+        [
+          "p",
+          "You do not have to follow my exact path, but I would do it again: the academy, many easy machines, the INE course, then the exam. What I consider indispensable is having a checklist and a clear methodology for when you do not know what to do next. Verification lists look repetitive until the moment they save you."
+        ],
+        [
+          "p",
+          "The eJPT is often described as one of the first certifications people get when they start in cybersecurity, and I think that is fair. It is friendly, practical, and I genuinely enjoyed the exam. If you are preparing for it and have a specific question, my contact is in the footer. Good luck."
+        ],
+        [
+          "h2",
+          "Links and references"
+        ],
+        [
+          "ul",
+          [
+            "[eJPT - official page at INE](https://ine.com/security/certifications/ejpt-certification)",
+            "[Hack4u - S4vitar's academy](https://hack4u.io/)",
+            "[S4vitar on YouTube](https://www.youtube.com/@s4vitar)",
+            "[S4viSinFiltro on YouTube](https://www.youtube.com/@S4viSinFiltro)",
+            "[beafn28's eJPT machine list](https://beafn28.gitbook.io/beafn28/preparar-ejptv2/maquinas)"
+          ]
+        ]
+      ],
+      "bodyEs": [
+        [
+          "image",
+          "assets/images/certifications/ejpt.jpg",
+          "Certificado eJPT otorgado a Alan Chalco Zambrano el 2 de enero de 2026"
+        ],
+        [
+          "facts",
+          [
+            [
+              "Examen",
+              "eJPTv2 - Junior Penetration Tester"
+            ],
+            [
+              "Emisor",
+              "INE Security"
+            ],
+            [
+              "Precio de lista",
+              "$249 (eJPT + 3 meses de Fundamentals)"
+            ],
+            [
+              "Lo que pagué",
+              "$124,50, 50% en las ofertas de fin de año 2025"
+            ],
+            [
+              "Certificado",
+              "2 de enero de 2026"
+            ],
+            [
+              "Formato",
+              "48 horas, sin proctoring, open-book"
+            ],
+            [
+              "Vigencia",
+              "3 años"
+            ],
+            [
+              "Página oficial",
+              "[eJPT en INE](https://ine.com/security/certifications/ejpt-certification)"
+            ]
+          ]
+        ],
+        [
+          "p",
+          "Aprobé el eJPT el 2 de enero de 2026 y fue mi primera certificación de la industria. Llevaba aproximadamente un año estudiando por mi cuenta, así que el examen no era tanto aprender algo nuevo como demostrar que podía hacer un pentest completo sin que nadie me llevara de la mano. Esto es cómo funciona el examen, cuánto pagué, cómo me preparé y qué volvería a hacer."
+        ],
+        [
+          "h2",
+          "Precio: qué incluye el bundle y cuánto pagué"
+        ],
+        [
+          "p",
+          "El paquete que compré fue el eJPT más tres meses de Fundamentals, con precio de lista de $249. Pagué $124,50, exactamente el 50% de descuento. INE hizo un flash sale de Halloween el 28 de octubre de 2025 con 50% en certificaciones y bundles, y un Black Friday Mega Sale del 21 de noviembre al 4 de diciembre de 2025 con el mismo 50% en certificaciones. Mi certificado se emitió el 2 de enero de 2026, así que la compra cayó dentro de esa ventana de fin de año."
+        ],
+        [
+          "p",
+          "El bundle incluía el voucher del examen y el curso de Fundamentals, con acceso hasta el 30 de enero de 2026. Ese curso fue mi material principal de preparación y el voucher es lo que canjeé al terminarlo."
+        ],
+        [
+          "p",
+          "Un detalle que conviene saber antes de comprar: según INE, un voucher normal caduca 180 días después de la compra, y si fallas hay un retake gratuito que debe completarse dentro de los 14 días y antes de que caduque el voucher. Los resultados se corrigen automáticamente y suelen llegar en pocas horas, y la certificación vale tres años. Si vas a pagar precio completo, espera: INE hace ofertas con suficiente frecuencia como para que pagar la lista sea casi opcional."
+        ],
+        [
+          "h2",
+          "De dónde venía"
+        ],
+        [
+          "p",
+          "Empecé a aprender ciberseguridad a los 19 años. En 2025, el año en que obtuve el eJPT, tenía 20, así que llevaba aproximadamente un año de autoestudio. Además estudiaba Ingeniería en Software, así que programación y algo de redes no eran nuevos para mí, y eso sin duda hizo más fácil el comienzo."
+        ],
+        [
+          "p",
+          "Empecé con la academia de S4vitar, [Hack4u](https://hack4u.io/). Marcelo Vázquez explica Linux, los fundamentos del hacking y las herramientas de una forma muy didáctica, y es un buen punto de partida si nunca has tocado nada de esto. Los cursos son prácticos y fáciles de seguir, y para mí fueron la diferencia entre ver vídeos sueltos y entender de verdad lo que estaba haciendo."
+        ],
+        [
+          "p",
+          "Después pasé mucho tiempo viendo resoluciones de máquinas en su canal secundario, [S4viSinFiltro](https://www.youtube.com/@S4viSinFiltro), tomando notas mientras las veía y luego resolviendo máquinas por mi cuenta. Su canal principal, [S4vitar](https://www.youtube.com/@s4vitar), también sirve para las sesiones más largas y para ver cómo encara una máquina desde cero."
+        ],
+        [
+          "p",
+          "Hice máquinas de VulnHub y TheHackersLabs siguiendo [la lista de preparación para el eJPT de beafn28](https://beafn28.gitbook.io/beafn28/preparar-ejptv2/maquinas), y además había empezado a resolver máquinas fáciles y medias de Hack The Box. Resolver muchas máquinas es lo que de verdad te da metodología: después de un tiempo dejas de mirar la pantalla sin saber qué hacer y empiezas a seguir un checklist."
+        ],
+        [
+          "p",
+          "Luego hice el curso completo de Fundamentals de INE que venía con el bundle, tomando notas de cada tema, y rendí el examen cuando lo terminé."
+        ],
+        [
+          "h2",
+          "Cómo es el examen realmente"
+        ],
+        [
+          "p",
+          "Las preguntas están ligadas al trabajo que haces en el laboratorio, así que se responden hackeando y no memorizando."
+        ],
+        [
+          "p",
+          "Cuando lo rendí, el examen tenía 35 preguntas. INE lo actualizó el 26 de marzo de 2026 y subió el banco a 45 manteniendo el formato de 48 horas. La nota de aprobación era 70% global con mínimos por dominio. No es proctored y es open-book, y puedes pausar, dormir y volver dentro de la ventana de 48 horas. Eso solo ya quita mucha presión comparado con una sentada única y bloqueada."
+        ],
+        [
+          "p",
+          "La máquina que da INE para el laboratorio no tiene acceso a internet, así que no puedes descargar herramientas desde el host del examen. Tienes que trabajar con lo que ya está instalado y saber usarlo bien. Metasploit y sqlmap están permitidos, y lo de open-book se refiere a tu lado, tus notas y tu navegador fuera del laboratorio, no al host de ataque."
+        ],
+        [
+          "p",
+          "Algunos hosts requieren escalada de privilegios y al menos una parte de mi cadena requirió pivoting, que es justo por lo que importan las secciones de redes y de rutas con Metasploit. El examen espera que enumeres, encuentres vulnerabilidades en servicios, las explotes y sigas avanzando, no que sigas un guion fijo."
+        ],
+        [
+          "h2",
+          "Qué volvería a estudiar"
+        ],
+        [
+          "ul",
+          [
+            "Inyección SQL",
+            "Escalada de privilegios en Linux y Windows",
+            "Pruebas a CMS: WordPress, Drupal y similares",
+            "Pivoting con Metasploit, agregar rutas y port forwarding",
+            "Enumeración de vulnerabilidades en servicios",
+            "nmap y el resto del flujo de descubrimiento",
+            "Webshells",
+            "LFI y RFI"
+          ]
+        ],
+        [
+          "p",
+          "El curso de INE cubre todo eso y los laboratorios se parecen bastante al entorno del examen, así que vale la pena hacerlos en serio y no solo pasar por encima. Si solo tienes tiempo para una cosa, que sea enumeración y escalada de privilegios, porque casi todo lo demás se apoya en esas dos."
+        ],
+        [
+          "h2",
+          "Consejos"
+        ],
+        [
+          "p",
+          "No tienes que seguir mi camino exacto, pero yo lo volvería a hacer: la academia, muchas máquinas fáciles, el curso de INE y luego el examen. Lo que considero indispensable es tener un checklist y una metodología clara para cuando no sepas qué hacer después. Las listas de verificación parecen repetitivas hasta el momento en que te salvan."
+        ],
+        [
+          "p",
+          "El eJPT suele describirse como una de las primeras certificaciones que uno saca cuando empieza en ciberseguridad, y me parece acertado. Es amigable, práctico y sinceramente disfruté el examen. Si estás preparándolo y tienes una duda concreta, mi contacto está en el pie de página. Mucha suerte."
+        ],
+        [
+          "h2",
+          "Enlaces y referencias"
+        ],
+        [
+          "ul",
+          [
+            "[eJPT - página oficial en INE](https://ine.com/security/certifications/ejpt-certification)",
+            "[Hack4u - la academia de S4vitar](https://hack4u.io/)",
+            "[S4vitar en YouTube](https://www.youtube.com/@s4vitar)",
+            "[S4viSinFiltro en YouTube](https://www.youtube.com/@S4viSinFiltro)",
+            "[Lista de máquinas para el eJPT de beafn28](https://beafn28.gitbook.io/beafn28/preparar-ejptv2/maquinas)"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": 2,
+      "slug": "crto",
+      "title": "How I passed the CRTO: 24 hours, OPSEC and Cobalt Strike",
+      "titleEs": "Cómo aprobé el CRTO: 24 horas, OPSEC y Cobalt Strike",
+      "description": "My experience with Zero-Point's CRTO: the AD-focused Cobalt Strike exam, $268 with PPP, unlimited attempts, OPSEC scoring and the checklist I would keep.",
+      "descriptionEs": "Mi experiencia con el CRTO de Zero-Point: el examen de Active Directory con Cobalt Strike, $268 con PPP, intentos ilimitados, puntuación de OPSEC y el checklist que mantendría.",
+      "date": "2026-12-13",
+      "status": "Completed",
+      "category": "Certifications",
+      "language": "en",
+      "bilingual": true,
+      "minutes": 13,
+      "image": "assets/images/certifications/crto.jpg",
+      "body": [
+        [
+          "image",
+          "assets/images/certifications/crto.jpg",
+          "CRTO certificate awarded to Alan Chalco Zambrano on August 20, 2026"
+        ],
+        [
+          "p",
+          "I passed the CRTO on 20 August 2026. It was my second certification, and so far it is the one I have enjoyed the most. The CRTO, or RTO, stands for Certified Red Team Operator, and it is Zero-Point Security's certification for adversary simulation and emulation with Cobalt Strike. It is not a web pentest exam: almost everything happens in Active Directory, from the foothold and persistence to cross-domain abuse."
+        ],
+        [
+          "facts",
+          [
+            [
+              "Exam",
+              "CRTO - Red Team Ops"
+            ],
+            [
+              "Issuer",
+              "Zero-Point Security"
+            ],
+            [
+              "List price",
+              "£399 (course, labs and exam; PPP applied at checkout)"
+            ],
+            [
+              "What I paid",
+              "$268 with the purchasing power parity discount for Ecuador"
+            ],
+            [
+              "Certificate",
+              "20 August 2026"
+            ],
+            [
+              "Format",
+              "24 hours of active lab time inside a 7-day window"
+            ],
+            [
+              "Attempts",
+              "Unlimited and free, with a 7-day cooldown"
+            ],
+            [
+              "Validity",
+              "Does not expire"
+            ],
+            [
+              "Official page",
+              "[Red Team Ops at Zero-Point](https://www.zeropointsecurity.co.uk/course/red-team-ops)"
+            ]
+          ]
+        ],
+        [
+          "h2",
+          "What makes Zero-Point different"
+        ],
+        [
+          "p",
+          "Two things stand out compared with most certifications on the market. The first is that the course and its materials are permanent: you keep lifetime access to the lessons and to the updates, so you can go back and review a module long after passing. The second is that exam attempts are unlimited and free. If you fail, you do not pay again; there is a cooldown of seven days between attempts, and the first attempt cannot be taken until seven days after purchase."
+        ],
+        [
+          "p",
+          "That changes the psychology of the exam completely. Instead of protecting a single expensive voucher, you can treat the first attempt as part of the learning process, which is exactly what I did."
+        ],
+        [
+          "p",
+          "On price, the course lists at £399 and includes the course, the labs and the exam. Zero-Point applies purchasing power parity automatically at checkout, so the final price depends on your country. For Ecuador it came down to $268 in total, which is the reason I could take it in the first place."
+        ],
+        [
+          "h2",
+          "The course"
+        ],
+        [
+          "p",
+          "The course is short: around 20 hours of study and more than 20 hands-on labs, with a licensed copy of Cobalt Strike provided inside the labs, so you do not need your own license. It teaches the essentials and assumes you already understand Active Directory. Most modules are AD attacks and attack chains: lateral movement, hash and credential dumping, privilege escalation, persistence and, towards the end, cross-domain and forest trust abuse. There is pivoting too, but the centre of gravity is AD and, above all, learning to operate a C2."
+        ],
+        [
+          "p",
+          "The C2 is Cobalt Strike, and for me it was the first C2 framework I had used. It turned out to be more intuitive than I expected. Once you understand the team server, the listeners, the beacons and the basic workflow, everything starts to make sense. If you also want to learn Cobalt Strike outside the course, this [YouTube playlist on Cobalt Strike](https://www.youtube.com/watch?v=i6tsLWrCiGE&list=PLcjpg2ik7YT6H5l9Jx-1ooRYpfvznAInJ) explains it very well."
+        ],
+        [
+          "p",
+          "The labs are guided and time-limited, and each one can only be launched once a day. In practice the time was enough almost every time; the limit forces you to read the steps and get to the point. The important thing is not to click through them mechanically: the labs are teaching a technique and a reason, and the exam expects you to understand both."
+        ],
+        [
+          "h2",
+          "Where I was coming from"
+        ],
+        [
+          "p",
+          "AD attacks were not completely new to me. I had already studied Active Directory in Hack The Box Academy, with the path that prepares you for the CPTS, which includes the [Introduction to Active Directory](https://academy.hackthebox.com/course/preview/introduction-to-active-directory) module and the [AD Enumeration & Attacks](https://academy.hackthebox.com/course/preview/active-directory-enumeration--attacks) module. I had also learned a lot from S4vitar's secondary channel, [S4viSinFiltro](https://www.youtube.com/@S4viSinFiltro), where he solves Active Directory machines."
+        ],
+        [
+          "p",
+          "His AD video was especially useful because he builds a small domain with several virtual machines and walks through the most common attacks, including a basic methodology. It is here: [Active Directory by S4vitar](https://www.youtube.com/watch?v=-bNb4hwgkCo)."
+        ],
+        [
+          "p",
+          "On my own I also solved AD-focused Hack The Box machines between late 2025 and August 2026. [Certified](writeups/certified.html) was one of them, and so were the ones below; working through those domains, trusts and delegation paths is what gave me a working enumeration and exploitation methodology. What I did not have was any experience with C2 frameworks, and cross-domain and forest attacks were mostly new to me. That is exactly the gap the course fills well."
+        ],
+        [
+          "ul",
+          [
+            "[Certified](writeups/certified.html)",
+            "[Administrator](writeups/administrator.html)",
+            "[TombWatcher](writeups/tombwatcher.html)",
+            "[Signed](writeups/signed.html)",
+            "[Voleur](writeups/voleur.html)"
+          ]
+        ],
+        [
+          "p",
+          "One detail that matters: the course uses the same binaries and tools you would use in a real AD engagement, such as Rubeus and Certipy, not made-up examples. That makes the transition to the exam much smoother."
+        ],
+        [
+          "h2",
+          "The exam"
+        ],
+        [
+          "p",
+          "The exam is an assumed breach. You are given a foothold in a simulated company and an attacker machine already inside the network. You do not have internet access from that machine, but the environment ships with a large set of precompiled tools, and in my case they were more than enough. You can keep your notes and your cheatsheet open on your side; open-book does not mean you can download tools inside the lab."
+        ],
+        [
+          "p",
+          "You get 24 hours of active lab time that you can pause and resume inside a seven-day window. One warning the platform gives you is important: pausing the environment does not mean your beacons will still be alive when you come back, because the EDR, the antivirus and the rest of the defence stack can kill them. Set persistence on every host you obtain, or at least keep the commands to get that host back at hand."
+        ],
+        [
+          "p",
+          "The exam has an EDR and antivirus active, plus application control. In my case the environment had three domains to compromise. The time limit is real, so a cheatsheet with the commands you will need once you identify a path is not optional."
+        ],
+        [
+          "p",
+          "The scoring is split in two: reaching the operational objective is worth 50 points, and the other 50 come from OPSEC. Every detection event, such as a payload caught by Defender or an AppLocker violation, deducts points, and a few mistakes are enough to fail even if you complete the objective. You need 85 out of 100 to pass. The practical consequence is what matters: reaching the goal is only half of the exam."
+        ],
+        [
+          "p",
+          "The rules of engagement also matter. The exam allows intrusive TTPs but forbids destructive or disruptive actions: you cannot change account passwords, and you cannot disable host defences such as antivirus or firewalls. Detections on restricted hosts are especially costly."
+        ],
+        [
+          "p",
+          "I passed on my second attempt. The first one consumed all my hours, but I used it as a mapping exercise: I tested options, made mistakes on purpose to see what got detected, and learned how the environment reacted. The second attempt took me between five and six hours. That is the advantage of unlimited retakes: the first attempt is training, not a final."
+        ],
+        [
+          "h2",
+          "OPSEC and defence evasion"
+        ],
+        [
+          "p",
+          "If I had to choose the most important module of the course, it is defence evasion. The default Cobalt Strike configuration will get you caught; the course itself says so. Before touching anything in the exam you need to understand how to configure your environment."
+        ],
+        [
+          "p",
+          "The malleable C2 profile defines how your Beacon traffic looks on the wire: URIs, headers, user agent, sleep and jitter, and transformations. It is what makes your traffic look less like Cobalt Strike and more like something the defenders expect to see. The course teaches the concept, and these resources are useful when building your own:"
+        ],
+        [
+          "ul",
+          [
+            "[BC-SECURITY Malleable C2 Profiles](https://github.com/BC-SECURITY/Malleable-C2-Profiles)",
+            "[Malleable C2 explained by threatexpress](https://github.com/threatexpress/malleable-c2/blob/master/MalleableExplained.md)",
+            "[Engineering a highly customized Malleable C2 profile](https://khaled0x07.medium.com/engineering-a-highly-customized-malleable-c2-profile-30e0efee307c)"
+          ]
+        ],
+        [
+          "p",
+          "The artifact kit and the resource kit control how payloads are generated, loaded in memory and obfuscated, and how a Beacon behaves. A Beacon is the implant that calls back to your team server; for that reason, setting a sensible sleep and jitter between callbacks is one of the easiest ways to avoid standing out. A Beacon that calls home every second is a Beacon that gets noticed."
+        ],
+        [
+          "p",
+          "My advice is to spend the first 40 to 60 minutes of the exam checking your artifact and resource kit profiles and testing that your payloads are not detected, with ThreatCheck, AMSI tests and whatever else you use. Do that before you touch the first host. It is the difference between spending an hour on preparation and losing the exam because your first Beacon was flagged."
+        ],
+        [
+          "h2",
+          "Enumeration: learn LDAP"
+        ],
+        [
+          "p",
+          "When you come from AD machines, the instinct is to run SharpHound or another collector. In a defended environment, a collector generates a lot of LDAP traffic and is an easy way to get noticed. Learning to enumerate with LDAP yourself is slower at first, but it is much quieter and it gives you exactly the data you need."
+        ],
+        [
+          "p",
+          "If you still want BloodHound for the graphs, BofHound is the bridge. It is a SpecterOps tool that parses results from LDAP queries, including those run with BOFs, and converts them into JSON that BloodHound can ingest. It does not replace a full collector, but it gives you the graph without the noise of one."
+        ],
+        [
+          "ul",
+          [
+            "[BofHound: session integration](https://specterops.io/blog/2024/01/30/bofhound-session-integration/)",
+            "[BofHound: AD CS integration](https://specterops.io/blog/2024/10/30/bofhound-ad-cs-integration/)",
+            "[BofHound talk on YouTube](https://www.youtube.com/watch?v=Xxm4YktSKVY&t=2036s)"
+          ]
+        ],
+        [
+          "h2",
+          "Advice"
+        ],
+        [
+          "ul",
+          [
+            "Read and respect the AppLocker policies.",
+            "Verify that your payloads and binaries are not detected before using them.",
+            "Dump memory only when it is really necessary.",
+            "Avoid touching LSASS unless there is no other option.",
+            "Do not depend on a single Beacon for a host.",
+            "Be careful with process injection and with how you allocate memory.",
+            "Avoid long LDAP queries that pull huge amounts of data.",
+            "Keep a mindmap of possible paths and attacks.",
+            "Always know which session you are in and what that account can do."
+          ]
+        ],
+        [
+          "p",
+          "Repeat the labs more than once. The course covers everything that appears in the exam, so the difference is your ability to move inside a C2, to know what to do and when, and to understand the OPSEC cost of every action. On a normal box nobody cares if you are loud; here, being loud is the exam."
+        ],
+        [
+          "p",
+          "And enjoy it. I genuinely think it is one of the best exams I have taken. Once Cobalt Strike starts to click, everything moves uphill. When you submit, do not close the result window: the certificate and the result are delivered there after the platform finishes processing your attempt."
+        ],
+        [
+          "p",
+          "One last recommendation: arrive with AD fundamentals. The course is intermediate to advanced and it assumes you already know what a domain, a trust, a SPN or a delegation is. If AD is completely new to you, study that first; otherwise you will spend the course learning two things at once."
+        ],
+        [
+          "h2",
+          "Links and references"
+        ],
+        [
+          "ul",
+          [
+            "[HTB Academy - Introduction to Active Directory](https://academy.hackthebox.com/course/preview/introduction-to-active-directory)",
+            "[Red Team Ops - official course](https://www.zeropointsecurity.co.uk/course/red-team-ops)",
+            "[Active Directory explained by S4vitar](https://www.youtube.com/watch?v=-bNb4hwgkCo)",
+            "[BC-SECURITY Malleable C2 Profiles](https://github.com/BC-SECURITY/Malleable-C2-Profiles)",
+            "[Malleable C2 explained](https://github.com/threatexpress/malleable-c2/blob/master/MalleableExplained.md)",
+            "[Custom Malleable C2 profile guide](https://khaled0x07.medium.com/engineering-a-highly-customized-malleable-c2-profile-30e0efee307c)",
+            "[BofHound: session integration](https://specterops.io/blog/2024/01/30/bofhound-session-integration/)",
+            "[BofHound: AD CS integration](https://specterops.io/blog/2024/10/30/bofhound-ad-cs-integration/)",
+            "[BofHound talk](https://www.youtube.com/watch?v=Xxm4YktSKVY&t=2036s)",
+            "[HTB Academy - Active Directory Enumeration & Attacks](https://academy.hackthebox.com/course/preview/active-directory-enumeration--attacks)",
+            "[S4viSinFiltro on YouTube](https://www.youtube.com/@S4viSinFiltro)",
+            "[Cobalt Strike playlist on YouTube](https://www.youtube.com/watch?v=i6tsLWrCiGE&list=PLcjpg2ik7YT6H5l9Jx-1ooRYpfvznAInJ)"
+          ]
+        ]
+      ],
+      "bodyEs": [
+        [
+          "image",
+          "assets/images/certifications/crto.jpg",
+          "Certificado CRTO otorgado a Alan Chalco Zambrano el 20 de agosto de 2026"
+        ],
+        [
+          "p",
+          "Aprobé el CRTO el 20 de agosto de 2026. Fue mi segunda certificación y, hasta ahora, la que más he disfrutado. El CRTO, o RTO, significa Certified Red Team Operator y es la certificación de Zero-Point Security para simulación y emulación de adversarios con Cobalt Strike. No es un examen de pentesting web: casi todo ocurre en Active Directory, desde el foothold y la persistencia hasta el abuso entre dominios."
+        ],
+        [
+          "facts",
+          [
+            [
+              "Examen",
+              "CRTO - Red Team Ops"
+            ],
+            [
+              "Emisor",
+              "Zero-Point Security"
+            ],
+            [
+              "Precio de lista",
+              "£399 (curso, labs y examen; PPP aplicado al pagar)"
+            ],
+            [
+              "Lo que pagué",
+              "$268 con el descuento por paridad de poder adquisitivo para Ecuador"
+            ],
+            [
+              "Certificado",
+              "20 de agosto de 2026"
+            ],
+            [
+              "Formato",
+              "24 horas de laboratorio activo dentro de una ventana de 7 días"
+            ],
+            [
+              "Intentos",
+              "Ilimitados y gratis, con 7 días de espera entre intentos"
+            ],
+            [
+              "Vigencia",
+              "No expira"
+            ],
+            [
+              "Página oficial",
+              "[Red Team Ops en Zero-Point](https://www.zeropointsecurity.co.uk/course/red-team-ops)"
+            ]
+          ]
+        ],
+        [
+          "h2",
+          "Qué hace diferente a Zero-Point"
+        ],
+        [
+          "p",
+          "Hay dos cosas que destacan frente a la mayoría de certificaciones del mercado. La primera es que el curso y sus materiales son permanentes: mantienes acceso de por vida a las lecciones y a las actualizaciones, así que puedes volver a repasar un módulo mucho después de aprobar. La segunda es que los intentos de examen son ilimitados y gratis. Si fallas no vuelves a pagar; hay una espera de siete días entre intentos y el primer intento no se puede dar hasta siete días después de la compra."
+        ],
+        [
+          "p",
+          "Eso cambia por completo la psicología del examen. En vez de proteger un voucher único y caro, puedes usar el primer intento como parte del aprendizaje, que es exactamente lo que hice yo."
+        ],
+        [
+          "p",
+          "Sobre el precio, el curso cuesta £399 e incluye curso, laboratorios y examen. Zero-Point aplica automáticamente la paridad de poder adquisitivo al pagar, así que el precio final depende de tu país. Para Ecuador se quedó en $268 en total, que es la razón por la que pude hacerlo."
+        ],
+        [
+          "h2",
+          "El curso"
+        ],
+        [
+          "p",
+          "El curso es corto: unas 20 horas de estudio y más de 20 laboratorios prácticos, con una copia licenciada de Cobalt Strike dentro de los labs, así que no necesitas tu propia licencia. Enseña lo esencial y da por hecho que ya entiendes Active Directory. La mayoría de módulos son ataques y cadenas de ataque en AD: movimiento lateral, volcado de hashes y credenciales, escalada de privilegios, persistencia y, hacia el final, abuso de confianzas entre dominios y bosques. También hay pivoting, pero el centro de gravedad es AD y, sobre todo, aprender a operar un C2."
+        ],
+        [
+          "p",
+          "El C2 es Cobalt Strike y para mí fue el primer framework de C2 que usé. Resultó más intuitivo de lo que esperaba. Cuando entiendes el team server, los listeners, los beacons y el flujo básico, todo empieza a tener sentido. Si además quieres aprender Cobalt Strike fuera del curso, esta [lista de reproducción sobre Cobalt Strike en YouTube](https://www.youtube.com/watch?v=i6tsLWrCiGE&list=PLcjpg2ik7YT6H5l9Jx-1ooRYpfvznAInJ) lo explica muy bien."
+        ],
+        [
+          "p",
+          "Los laboratorios son guiados y tienen tiempo limitado, y cada uno solo se puede lanzar una vez al día. En la práctica el tiempo alcanzó casi siempre; el límite te obliga a leer los pasos e ir al grano. Lo importante es no pasarlos mecánicamente: los labs enseñan una técnica y un porqué, y el examen espera que entiendas las dos cosas."
+        ],
+        [
+          "h2",
+          "De dónde venía"
+        ],
+        [
+          "p",
+          "Los ataques de AD no eran del todo nuevos para mí. Ya había estudiado Active Directory en Hack The Box Academy, con el path que prepara para el CPTS, que incluye el módulo [Introduction to Active Directory](https://academy.hackthebox.com/course/preview/introduction-to-active-directory) y el de [enumeración y ataques a Active Directory](https://academy.hackthebox.com/course/preview/active-directory-enumeration--attacks). También había aprendido mucho con el canal secundario de S4vitar, [S4viSinFiltro](https://www.youtube.com/@S4viSinFiltro), donde resuelve máquinas de Active Directory."
+        ],
+        [
+          "p",
+          "Su vídeo de AD fue especialmente útil porque levanta un dominio pequeño con varias máquinas virtuales y explica los ataques más comunes, además de una metodología básica. Está aquí: [Active Directory por S4vitar](https://www.youtube.com/watch?v=-bNb4hwgkCo)."
+        ],
+        [
+          "p",
+          "Por mi cuenta también resolví máquinas de Hack The Box centradas en AD entre finales de 2025 y agosto de 2026. [Certified](writeups/es/certified.html) fue una de ellas, y también las de la lista de abajo; pasar por esos dominios, confianzas y delegaciones es lo que me dio una metodología de enumeración y explotación que funcionaba. Lo que no tenía era ninguna experiencia con frameworks de C2, y los ataques entre dominios y bosques eran casi nuevos para mí. Ese es justo el hueco que el curso llena bien."
+        ],
+        [
+          "ul",
+          [
+            "[Certified](writeups/es/certified.html)",
+            "[Administrator](writeups/es/administrator.html)",
+            "[TombWatcher](writeups/es/tombwatcher.html)",
+            "[Signed](writeups/es/signed.html)",
+            "[Voleur](writeups/voleur.html)"
+          ]
+        ],
+        [
+          "p",
+          "Un detalle que importa: el curso usa los mismos binarios y herramientas que usarías en un engagement real de AD, como Rubeus y Certipy, no ejemplos inventados. Eso hace mucho más suave la transición al examen."
+        ],
+        [
+          "h2",
+          "El examen"
+        ],
+        [
+          "p",
+          "El examen es un assumed breach. Te dan un foothold en una empresa simulada y una máquina atacante ya dentro de la red. No tienes acceso a internet desde esa máquina, pero el entorno trae una gran cantidad de herramientas ya compiladas y, en mi caso, fueron más que suficientes. Puedes tener tus notas y tu cheatsheet abiertos por tu lado; open-book no significa que puedas descargar herramientas dentro del laboratorio."
+        ],
+        [
+          "p",
+          "Tienes 24 horas de laboratorio activo que puedes pausar y reanudar dentro de una ventana de siete días. Una advertencia de la plataforma es importante: pausar el entorno no significa que tus beacons sigan vivos cuando vuelvas, porque el EDR, el antivirus y el resto del stack de defensa pueden matarlos. Deja persistencia en cada host que obtengas, o al menos ten a mano los comandos para recuperarlo."
+        ],
+        [
+          "p",
+          "El examen tiene EDR y antivirus activos, además de control de aplicaciones. En mi caso el entorno tenía tres dominios que comprometer. El límite de tiempo es real, así que un cheatsheet con los comandos que vas a necesitar cuando identifiques un camino no es opcional."
+        ],
+        [
+          "p",
+          "La puntuación se divide en dos: cumplir el objetivo operacional vale 50 puntos y los otros 50 vienen de la OPSEC. Cada evento de detección, como una carga detectada por Defender o una violación de AppLocker, resta puntos, y unos pocos errores bastan para fallar aunque cumplas el objetivo. Necesitas 85 sobre 100 para aprobar. La consecuencia práctica es la que importa: llegar al objetivo es solo la mitad del examen."
+        ],
+        [
+          "p",
+          "Las reglas del engagement también importan. El examen permite TTPs intrusivas pero prohíbe acciones destructivas o disruptivas: no puedes cambiar contraseñas de cuentas y no puedes deshabilitar defensas del host, como antivirus o firewalls. Las detecciones en hosts restringidos cuestan especialmente caro."
+        ],
+        [
+          "p",
+          "Aprobé en el segundo intento. El primero consumió todas mis horas, pero lo usé como ejercicio de mapeo: probé opciones, cometí errores a propósito para ver qué se detectaba y aprendí cómo reaccionaba el entorno. El segundo intento me tomó entre cinco y seis horas. Esa es la ventaja de los intentos ilimitados: el primero es entrenamiento, no una final."
+        ],
+        [
+          "h2",
+          "OPSEC y defence evasion"
+        ],
+        [
+          "p",
+          "Si tuviera que elegir el módulo más importante del curso, es defence evasion. La configuración por defecto de Cobalt Strike te va a hacer detectar; el propio curso lo dice. Antes de tocar nada en el examen necesitas entender cómo configurar tu entorno."
+        ],
+        [
+          "p",
+          "El perfil malleable de C2 define cómo se ve el tráfico de tu Beacon en la red: URIs, cabeceras, user agent, sleep y jitter, y transformaciones. Es lo que hace que tu tráfico se parezca menos a Cobalt Strike y más a algo que los defensores esperan ver. El curso enseña el concepto y estos recursos sirven para construir el tuyo:"
+        ],
+        [
+          "ul",
+          [
+            "[Perfiles Malleable C2 de BC-SECURITY](https://github.com/BC-SECURITY/Malleable-C2-Profiles)",
+            "[Malleable C2 explicado por threatexpress](https://github.com/threatexpress/malleable-c2/blob/master/MalleableExplained.md)",
+            "[Cómo construir un perfil Malleable C2 muy personalizado](https://khaled0x07.medium.com/engineering-a-highly-customized-malleable-c2-profile-30e0efee307c)"
+          ]
+        ],
+        [
+          "p",
+          "El artifact kit y el resource kit controlan cómo se generan y cargan las cargas en memoria, cómo se ofuscan y cómo se comporta un Beacon. Un Beacon es el implante que llama de vuelta a tu team server; por eso, fijar un sleep y un jitter razonables entre llamadas es una de las formas más fáciles de no destacar. Un Beacon que llama cada segundo es un Beacon que se hace notar."
+        ],
+        [
+          "p",
+          "Mi consejo es dedicar los primeros 40 a 60 minutos del examen a revisar los perfiles de artifact y resource kit y a probar que tus cargas no se detectan, con ThreatCheck, pruebas de AMSI y lo que uses. Hazlo antes de tocar el primer host. Es la diferencia entre gastar una hora en preparación y perder el examen porque la primera carga fue detectada."
+        ],
+        [
+          "h2",
+          "Enumeración: aprende LDAP"
+        ],
+        [
+          "p",
+          "Cuando vienes de máquinas de AD, el instinto es lanzar SharpHound u otro collector. En un entorno defendido, un collector genera mucho tráfico LDAP y es una forma fácil de que te noten. Aprender a enumerar tú mismo con LDAP es más lento al principio, pero es mucho más silencioso y te da exactamente los datos que necesitas."
+        ],
+        [
+          "p",
+          "Si aun así quieres BloodHound por los grafos, BofHound es el puente. Es una herramienta de SpecterOps que parsea resultados de consultas LDAP, incluidas las ejecutadas con BOFs, y los convierte en JSON que BloodHound puede cargar. No sustituye a un collector completo, pero te da el grafo sin el ruido de uno."
+        ],
+        [
+          "ul",
+          [
+            "[BofHound: integración de sesiones](https://specterops.io/blog/2024/01/30/bofhound-session-integration/)",
+            "[BofHound: integración de AD CS](https://specterops.io/blog/2024/10/30/bofhound-ad-cs-integration/)",
+            "[Charla de BofHound en YouTube](https://www.youtube.com/watch?v=Xxm4YktSKVY&t=2036s)"
+          ]
+        ],
+        [
+          "h2",
+          "Consejos"
+        ],
+        [
+          "ul",
+          [
+            "Lee y respeta las políticas de AppLocker.",
+            "Verifica que tus cargas y binarios no se detectan antes de usarlos.",
+            "Haz volcados de memoria solo cuando sea realmente necesario.",
+            "Evita tocar LSASS salvo que no haya otra opción.",
+            "No dependas de un solo Beacon por host.",
+            "Ten cuidado con la inyección de procesos y con cómo asignas memoria.",
+            "Evita consultas LDAP largas que traigan mucha información.",
+            "Mantén un mindmap de posibles rutas y ataques.",
+            "Ten siempre claro en qué sesión estás y qué puede hacer esa cuenta."
+          ]
+        ],
+        [
+          "p",
+          "Repite los laboratorios más de una vez. El curso cubre todo lo que aparece en el examen, así que la diferencia está en tu habilidad para moverte dentro de un C2, saber qué hacer y cuándo, y entender el coste en OPSEC de cada acción. En una máquina normal a nadie le importa si haces ruido; aquí, hacer ruido es el examen."
+        ],
+        [
+          "p",
+          "Y disfrútalo. Sinceramente creo que es uno de los mejores exámenes que he tomado. Cuando Cobalt Strike empieza a hacer clic, todo va cuesta arriba. Al enviar, no cierres la ventana de resultado: ahí se entrega el certificado y el resultado después de que la plataforma procese tu intento."
+        ],
+        [
+          "p",
+          "Una última recomendación: llega con fundamentos de AD. El curso es intermedio-avanzado y asume que ya sabes qué es un dominio, una confianza, un SPN o una delegación. Si AD es completamente nuevo para ti, estudia eso primero; si no, pasarás el curso aprendiendo dos cosas a la vez."
+        ],
+        [
+          "h2",
+          "Enlaces y referencias"
+        ],
+        [
+          "ul",
+          [
+            "[HTB Academy - Introduction to Active Directory](https://academy.hackthebox.com/course/preview/introduction-to-active-directory)",
+            "[Red Team Ops - curso oficial](https://www.zeropointsecurity.co.uk/course/red-team-ops)",
+            "[Active Directory explicado por S4vitar](https://www.youtube.com/watch?v=-bNb4hwgkCo)",
+            "[Perfiles Malleable C2 de BC-SECURITY](https://github.com/BC-SECURITY/Malleable-C2-Profiles)",
+            "[Malleable C2 explicado](https://github.com/threatexpress/malleable-c2/blob/master/MalleableExplained.md)",
+            "[Guía de perfiles Malleable C2](https://khaled0x07.medium.com/engineering-a-highly-customized-malleable-c2-profile-30e0efee307c)",
+            "[BofHound: integración de sesiones](https://specterops.io/blog/2024/01/30/bofhound-session-integration/)",
+            "[BofHound: integración de AD CS](https://specterops.io/blog/2024/10/30/bofhound-ad-cs-integration/)",
+            "[Charla de BofHound](https://www.youtube.com/watch?v=Xxm4YktSKVY&t=2036s)",
+            "[HTB Academy - Enumeración y ataques a Active Directory](https://academy.hackthebox.com/course/preview/active-directory-enumeration--attacks)",
+            "[S4viSinFiltro en YouTube](https://www.youtube.com/@S4viSinFiltro)",
+            "[Lista de reproducción de Cobalt Strike en YouTube](https://www.youtube.com/watch?v=i6tsLWrCiGE&list=PLcjpg2ik7YT6H5l9Jx-1ooRYpfvznAInJ)"
+          ]
+        ]
+      ]
+    }
+  ],
+  "advisories": [
+    {
+      "id": 1,
+      "cve": "GHSA-fqv4-9pm4-v2q2",
+      "title": "Unauthenticated password reset link poisoning in the Grav API plugin",
+      "titleEs": "Envenenamiento de enlaces de restablecimiento en el plugin API de Grav",
+      "description": "A URL-parser differential between PHP and browsers lets an unauthenticated attacker poison the password-reset link and take over any account, including super-admin.",
+      "descriptionEs": "Un diferencial de parseo de URL entre PHP y los navegadores permite envenenar el enlace de reset y tomar cualquier cuenta, incluida la de super-admin.",
+      "product": "getgrav/grav-plugin-api",
+      "versions": "<= 1.1.20 (fixed in 1.1.21)",
+      "cvss": 9.3,
+      "severity": "Critical",
+      "weaknesses": [
+        "CWE-436",
+        "CWE-640"
+      ],
+      "date": "2026-11-19",
+      "status": "Completed",
+      "link": "research/grav.html",
+      "language": "en",
+      "bilingual": true,
+      "image": "assets/images/research/grav/fig1.png",
+      "timeline": [
+        {
+          "date": "2026-11-08",
+          "text": "Reported privately to the GetGrav security team.",
+          "textEs": "Reportado en privado al equipo de seguridad de GetGrav."
+        },
+        {
+          "date": "2026-11-08",
+          "text": "Credit accepted as a reporter (@n30xsec / Ne0X-Z).",
+          "textEs": "Crédito aceptado como reportero (@n30xsec / Ne0X-Z)."
+        },
+        {
+          "date": "2026-11-19",
+          "text": "Advisory GHSA-fqv4-9pm4-v2q2 published; fixed in grav-plugin-api 1.1.21.",
+          "textEs": "Publicado el advisory GHSA-fqv4-9pm4-v2q2; corregido en grav-plugin-api 1.1.21."
+        }
+      ],
+      "references": [
+        {
+          "name": "GitHub advisory",
+          "url": "https://github.com/getgrav/grav/security/advisories/GHSA-fqv4-9pm4-v2q2"
+        },
+        {
+          "name": "getgrav/grav#4410",
+          "url": "https://github.com/getgrav/grav/pull/4410"
+        },
+        {
+          "name": "CVE-2026-61839",
+          "url": "https://github.com/getgrav/grav/security/advisories/GHSA-5xc4-j99p-cp4m"
+        },
+        {
+          "name": "CVE-2026-86196",
+          "url": "https://github.com/getgrav/grav/security/advisories/GHSA-262p-56vv-7v5r"
+        }
+      ]
     }
   ]
 }

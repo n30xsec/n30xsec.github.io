@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head><base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EID - n30xsec</title>
+<link rel="icon" type="image/svg+xml" href="assets/icons/n30xsec.svg?v=2">
+<meta name="robots" content="noindex">
+<meta name="description" content="EID, a Vulnyx machine: a Jinja2 SSTI behind a keyword filter, a pager abuse in a root script, and ACLs that turn www-data into a user.">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/journal.css">
+<script type="module" src="js/journal.js"></script>
+</head>
+<body data-page="writeup">
+  <article class="report" lang="en" data-original-language="en">
+    <a class="back" href="writeups/">Writeups</a>
+    
+    <div class="writeup-header">
+          <div class="writeup-title-container">
+            <div>
+              <h1 class="writeup-title">EID</h1>
+
+              <div class="writeup-meta">
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <rect
+                      x="3"
+                      y="4"
+                      width="18"
+                      height="18"
+                      rx="2"
+                      ry="2"
+                    ></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <time datetime="2025-08-30">August 30, 2025</time>
+                </div>
+
+                <div class="meta-item">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span>21 min read</span>
+                </div>
+
+                <div class="meta-item">
+                  <span class="difficulty medium">Medium</span>
+                </div>
+
+                <div class="meta-item">
+                  <img src="assets/icons/vulnyx.png" alt="" class="platform-logo" />
+                  <span>Vulnyx</span>
+                </div>
+              </div>
+
+              <div class="writeup-tags">
+                <span class="writeup-tag">Linux</span>
+                <span class="writeup-tag">Vulnyx</span>
+                <span class="writeup-tag">SSTI</span>
+                <span class="writeup-tag">Jinja2</span>
+                <span class="writeup-tag">WAF Bypass</span>
+                <span class="writeup-tag">ACL</span>
+                <span class="writeup-tag">Privilege Escalation</span>
+              </div>
+            </div>
+
+            <img src="assets/images/writeups/eid/eid.png" alt="EID" class="machine-logo" />
+          </div>
+        </div>
+
+        <!-- Contenido del Write-up -->
+        <div class="writeup-content">
+<h2 id="recon">Reconnaissance</h2>
+<p>EID is a Vulnyx machine, so instead of an HTB VPN address we first have to find it on the local network. An ARP scan gives us the host:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/01.png" alt="Starting arp-scan 1.10.0 with 256 hosts (https://github.com/royhills/arp-scan)" width="1095" height="310" loading="lazy" decoding="async"></figure>
+<p>With the IP in hand we scan the obvious ports. Only SSH and HTTP are open:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/02.png" alt="Starting Nmap 7.94SVN ( https://nmap.org ) at 2025-08-31 00:57 EDT" width="1051" height="536" loading="lazy" decoding="async"></figure>
+<p>Fingerprinting the web server shows a redirect to a hostname, <code>3id.nyx</code>, and a custom app called EidGreetings:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/03.png" alt="http://192.168.1.16/ 301 Moved Permanently CountryRESERVEDZZ, HTTPServernginx/1.14." width="1919" height="231" loading="lazy" decoding="async"></figure>
+<p>We add the name to <code>/etc/hosts</code> and open the portal. It bills itself as an internal communications hub for KyubiSec Inc:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/04.png" alt="The official communications hub for KyubiSec Inc. Connect with colleagues, share important" width="1842" height="1001" loading="lazy" decoding="async"></figure>
+<p>Two things on the page are worth noting: the footer mentions v1.0 debug features being active, and there is a support address.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/05.png" alt="To be the leading internal communications platform for small to medium-sized enterprises," width="1657" height="172" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/06.png" alt="We&#x27;re here to help! Please feel free to reach out to us through the appropriate channels." width="1605" height="459" loading="lazy" decoding="async"></figure>
+
+<h2 id="enum">Enumerating the app</h2>
+<p>Virtual-host fuzzing pays off: there is a beta deployment that the main page never links to.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/07.png" alt="/usr/1lib/python3/dist-packages/wfuzz/__init__.py:34: UserWarning:Pycurl is not compiled a" width="1795" height="397" loading="lazy" decoding="async"></figure>
+<p>The beta page is a list of testing notes, and one of them leaks the name of a real user, <code>alouch</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/08.png" alt="This page tracks known issues and the test plan for the upcoming v1.1 release. Please Tepo" width="1070" height="588" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/09.png" alt="User profile page for alouch sometimes fails to load avatar from network share. Need to ch" width="868" height="48" loading="lazy" decoding="async"></figure>
+<p>The login form posts a classic <code>username/password</code> pair, so we have a target to spray:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/10.png" alt="Content-Type: application/x-www-form-urlencoded" width="707" height="244" loading="lazy" decoding="async"></figure>
+<p>We also keep the session cookie. It is a JWT, so decoding it tells us how the app tracks identity:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/11.png" alt="Paste a JWT below that you&#x27;d like to decode, validate, and verify." width="1307" height="550" loading="lazy" decoding="async"></figure>
+<p>Hydra with <code>rockyou</code> against <code>alouch</code> finds the password.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/12.png" alt="Hydra v9.4 (c) 2022 by van Hauser/THC &amp; David Maciejak - Please do not use in military or" width="1730" height="323" loading="lazy" decoding="async"></figure>
+<p>We log in and land on the greetings feed:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/13.png" alt="-8 Import bookmarks... JParrot 0S5  Hack The Box 3 OSINT Services JVuln DB J Privacy" width="1743" height="1004" loading="lazy" decoding="async"></figure>
+<p>The beta notes give more than usernames: they talk about a "template debug parameter" on <code>/greet/share</code> that is supposed to be internal-only. That is a very loud hint.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/14.png" alt="1 Test new greeting creation form for input validation." width="506" height="33" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/15.png" alt="Paste a JWT below that you&#x27;d like to decode, validate, and verify." width="1563" height="601" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/16.png" alt="This is a read-only view of your profile. To make changes, please contact HR." width="1042" height="400" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/17.png" alt="Please ensure all known vulnerabilities (especially input sanitization for template engine" width="1338" height="336" loading="lazy" decoding="async"></figure>
+
+<h2 id="ssti">From reflection to RCE</h2>
+<p>We start with the obvious: the <code>template</code> parameter is reflected. Sending plain text returns it as-is.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/18.png" alt="-8 Import bookmarks... JParrot 0S JHack The Box J OSINT Services JVuln DB" width="627" height="208" loading="lazy" decoding="async"></figure>
+<p>HTML tags are rendered too, which confirms the input goes through a template engine:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/19.png" alt="8 Import bookmarks... (JParrot 05  Hack The Box J OSINT Services JVuln DB  Privacy an" width="831" height="239" loading="lazy" decoding="async"></figure>
+<p>A <code>&lt;script&gt;</code> tag is not escaped either, giving us client-side XSS:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/20.png" alt="8 Import bookmarks... (JParrot 05  Hack The Box J OSINT Services JVuln DB  Privacy and" width="1281" height="679" loading="lazy" decoding="async"></figure>
+<p>The interesting part is the math. <code>{{7*7}}</code> comes back as <code>49</code>, so this is server-side template injection, most likely Jinja2 or Twig:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/21.png" alt="-8 Import bookmarks... JParrot 0S JHack The Box J OSINT Services (JVuln DB" width="642" height="200" loading="lazy" decoding="async"></figure>
+<p>A malformed expression like <code>{{7+7' }}</code> just returns nonsense, which helps us tell engines apart:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/22.png" alt="-8 Import bookmarks... JParrot 0S JHack The Box J OSINT Services JVuln DB JPrivacy an" width="777" height="218" loading="lazy" decoding="async"></figure>
+
+<h2 id="waf">Getting past the filter</h2>
+<p>The app is behind a WAF-style filter. The classic Jinja2 chain to reach <code>os</code> is blocked:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/23.png" alt="€ 5 @ C O @ hupBidnyx/greet/share?template= self,_init_._globals_._builtins_._import_(&#x27;" width="1376" height="858" loading="lazy" decoding="async"></figure>
+<p>Splitting the string to dodge a keyword match does not help:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/24.png" alt="€ 5 @ C O R hip3id.nyx/greet/share?template= self,_init_._globals_._builtins_._import_(" width="1306" height="771" loading="lazy" decoding="async"></figure>
+<p>Nor does building the attribute name from fragments:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/25.png" alt="O @ http:/3id.nyx/greet/share?template= self_init_._globals_._builtins_im + ‘port&#x27;(0&#x27;" width="1186" height="733" loading="lazy" decoding="async"></figure>
+<p>Reaching <code>sys.modules</code> through <code>self.__init__</code> is blocked as well:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/26.png" alt="€ 5 @ C O @ hup/Bid.nyx/greet/share?template= self,_init_._globals_&#x27;sy&#x27;+&#x27;s&#x27;.modules&#x27;" width="1426" height="810" loading="lazy" decoding="async"></figure>
+<p>Through <code>cycler.__init__.__globals__</code> we get: "A potentially malicious pattern was found."</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/27.png" alt="d.nyx/greet/share?template= cycler._init_.__globals_&#x27;sy&#x27;+&#x27;s&#x27;.modules&#x27;0&#x27;+&#x27;s&#x27;._dict_&#x27;s" width="1041" height="758" loading="lazy" decoding="async"></figure>
+<p>Same answer through <code>url_for.__globals__</code>. The filter is clearly matching on words like <code>system</code> and <code>os</code>, not on the whole payload:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/28.png" alt="et/share?template= url_for. _globals_&#x27;sy&#x27;+&#x27;s&#x27;.modules&#x27;0+&#x27;s._dict_&#x27;sy&#x27;+&#x27;stem&#x27;(&#x27;whoa" width="973" height="738" loading="lazy" decoding="async"></figure>
+<p>The subclasses route reaches the engine but not an object that runs commands:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/29.png" alt="arks... JParrot 05 JHack The Box J OSINT Services 3Vuln DB  Privacy and Security JLe" width="1363" height="543" loading="lazy" decoding="async"></figure>
+<p>We try driving <code>os.system</code> through a subclass index, but the hardcoded index points at the wrong object, and a <code>ping</code> never arrives:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/30.png" alt="Import bookmarks... JParrot 05 JHack The Box JOSINT Services JVuln DB J Privacy and S" width="1529" height="218" loading="lazy" decoding="async"></figure>
+
+<h2 id="blind">Finding the right subclass</h2>
+<p>So we fuzz the index. It is slow but reliable: each index is a different class, and we want one whose <code>__init__.__globals__</code> exposes <code>os</code>.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/31.png" alt="class &#x27;super&#x27;, class &#x27;range&#x27;, class &#x27;dict&#x27;, class &#x27;dict keys&#x27;, class &#x27;dict values" width="1357" height="584" loading="lazy" decoding="async"></figure>
+<p>Listing the available keys of that globals dictionary shows we have a real <code>system</code> and a pile of <code>os</code>-level helpers:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/32.png" alt="dict keys(I&#x27;_name &#x27;,&#x27; doc_&#x27;,&#x27; package &#x27;, loader *, &#x27;7spec &#x27; file &#x27;, cached &#x27;,&#x27; builtins &#x27;," width="1915" height="502" loading="lazy" decoding="async"></figure>
+<p>Index <strong>127</strong> is the one: <code>os.system('whoami')</code> returns <code>www-data</code>. We have command execution.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/33.png" alt="€  @ C O A nttp:/3id.nyx/greet/share?template= ._class_._mro_1._subclasses_()127._" width="1296" height="164" loading="lazy" decoding="async"></figure>
+<p>To confirm it is really running on the target, we ping our machine and watch the packets:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/34.png" alt="€  @ C O A nttp:/3id.nyx/greet/share?template= ._class_._mro_1._subclasses_()127._" width="1373" height="208" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/35.png" alt="02:10:18.495006 IP 192.168.1.16  192.168.1.18: ICMP echo request, id 835, seq 1, length 6" width="991" height="212" loading="lazy" decoding="async"></figure>
+<p>Then we upgrade it to a reverse shell:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/36.png" alt="€ 5 @ X Q httpy3idnyx/greet/sharertemplate= ._class_._mro_1._subclasses_()127_init_" width="1567" height="263" loading="lazy" decoding="async"></figure>
+<p>And we are in as <code>www-data</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/37.png" alt="bash: cannot set terminal process group (591): Inappropriate ioctl for device" width="833" height="299" loading="lazy" decoding="async"></figure>
+
+<h2 id="privesc">Privilege escalation</h2>
+<p>Standard Linux enumeration first: SUID files, then the usual directories. Nothing obvious in the SUID list.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/38.png" alt="www-data@3id: /home/alouch$ find / -perm -4000 2/dev/null" width="736" height="359" loading="lazy" decoding="async"></figure>
+<p>Under <code>/opt/eid_scripts</code> there is a root-owned maintenance script:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/39.png" alt="=rwxr-xr-x 1 root root 329 Jun 11 08:10 maintenance_cleanup.sh" width="856" height="265" loading="lazy" decoding="async"></figure>
+<p>Reading it, it takes a file path as an argument and prints it with <code>less</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/40.png" alt="www-data@3id:/opt/eid_scripts$ cat maintenance_cleanup.sh" width="743" height="365" loading="lazy" decoding="async"></figure>
+<p>Before going down that road, we check the quick wins. Sudo is 1.8.27, which is within the range of older local-privilege bugs:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/41.png" alt="https://book.hacktricks.wiki/en/linux-hardening/privilege-escalation/index .html#sudo-vers" width="1032" height="146" loading="lazy" decoding="async"></figure>
+<p>The kernel is 4.19 on Debian buster:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/42.png" alt="Linux version 4.19.0-27-amd64 (deb" width="380" height="86" loading="lazy" decoding="async"></figure>
+<p>That matches CVE-2019-13272, the PTRACE_TRACEME bug:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/43.png" alt="Details: https://bugs.chromium.org/p/project-zero/issues/detail?1d=1903" width="1576" height="229" loading="lazy" decoding="async"></figure>
+<p>ptrace protection being disabled makes the exploit plausible, and there is a logrotate version we could also look at:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/44.png" alt="https://book.hacktricks.wiki/en/linux-hardening/privilege-escalation/index . html#reusing-" width="1091" height="93" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/45.png" alt="https://book.hacktricks.wiki/en/linux-hardening/privilege-escalation/index .html#logrotate" width="1185" height="310" loading="lazy" decoding="async"></figure>
+<p>We grab the public exploit:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/46.png" alt="SS  Mm Herramientas M Clases WM Cursos WM Bugbounty @B EPT M OSINT  Vulnerabilities" width="1381" height="702" loading="lazy" decoding="async"></figure>
+<p>It compiles, but it needs <code>pkexec</code>, which simply is not installed on this box. Dead end:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/47.png" alt="Linux 4.10  5.1.17 PTRACE_TRACEME local root (CVE-2019-13272)" width="828" height="210" loading="lazy" decoding="async"></figure>
+<p>The sudo advisory is interesting though: Debian 10 with sudo 1.8.27 is exactly the combination used in the Baron Samedit demos:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/48.png" alt="and develop multiple variants of exploit and obtain full root privileges on Ubuntu 20.04 (" width="1303" height="166" loading="lazy" decoding="async"></figure>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/49.png" alt="Description: Debian GNU/Linux 10 (buster)" width="594" height="248" loading="lazy" decoding="async"></figure>
+<p>So we switch to <code>CVE-2021-3156</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/50.png" alt="83 MM Hemamientas WM Clases WM Cusos WM Bugbounty WM EIPT  OSINT WM Vulnerabilties WM Pri" width="1349" height="981" loading="lazy" decoding="async"></figure>
+<p>The box has no <code>unzip</code>, so we extract the archive with Python:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/51.png" alt="www-data@3id:/tmp/exploit$ python3 -c import zipfile; zipfile.ZipFile(&#x27;main.zip&#x27;).extract" width="1052" height="187" loading="lazy" decoding="async"></figure>
+<p>The exploit asks for a target; we pick the Debian 10 entry:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/52.png" alt="www-data@3id:/tmp/exploit/CVE-2021-3156-main$ ./sudo-hax-me-a-sandwich" width="1260" height="625" loading="lazy" decoding="async"></figure>
+
+<h2 id="alouch">Becoming alouch</h2>
+<p>Before escalating further it is worth moving off <code>www-data</code>. The home directory listing shows a <code>+</code> next to <code>alouch</code>, which means the directory carries ACLs beyond the classic permission bits:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/53.png" alt="drwx--x---+ 7 alouch alouch 4096 Jun" width="657" height="166" loading="lazy" decoding="async"></figure>
+<p><code>getfacl</code> confirms it: we have write access, which means we can edit files inside even though we do not own the directory:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/54.png" alt="www-data@3id: /home$ getfacl alouch" width="497" height="326" loading="lazy" decoding="async"></figure>
+<p>That lets us drop our own key into <code>authorized_keys</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/55.png" alt="www-data@3id:/tmp$ echo &#x27;&#x27;  /home/alouch/.ssh/authorized_keys" width="752" height="107" loading="lazy" decoding="async"></figure>
+<p>A quick <code>namei</code> check confirms the path we need to write and that every directory along the way is traversable:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/56.png" alt="www-data@3id:/home/alouch$ namei -om /home/alouch/.ssh/authorized_keys" width="785" height="236" loading="lazy" decoding="async"></figure>
+<p>We generate a key pair. Here is the detail that usually trips people up: the normal RSA key will not work, because the server only accepts ED25519:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/57.png" alt="Your identification has been saved in /home/lordvortex/3id_key" width="1363" height="605" loading="lazy" decoding="async"></figure>
+<p>With the right key type we log in as <code>alouch</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/58.png" alt="www-data@3id: /home/alouch$ echo &#x27;ssh-ed25519 AAAAC3NzaC1lZDIINTESAAAAIKhF4eiELDeKEreGTqrj" width="1758" height="957" loading="lazy" decoding="async"></figure>
+<p><code>ssh-keygen -t</code> selects the algorithm, and that is why swapping to <code>ed25519</code> fixes it when a default RSA key is rejected:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/59.png" alt="* ed25519 ® (Recomendado, moderno y seguro)" width="583" height="253" loading="lazy" decoding="async"></figure>
+<p>The server config confirms it with <code>PubkeyAcceptedKeyTypes ssh-ed25519</code>:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/60.png" alt="# Expect .ssh/authorized_keys2 to be disregarded by default in future." width="958" height="170" loading="lazy" decoding="async"></figure>
+
+<h2 id="root">Root</h2>
+<p>As <code>alouch</code> we check sudo, and the maintenance script appears again, this time with a clean <code>NOPASSWD</code> entry:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/61.png" alt="env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\" width="1176" height="237" loading="lazy" decoding="async"></figure>
+<p>Running it drops us straight into a root shell:</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/62.png" alt="sudo: unable to resolve host 3id: Name or service not known" width="685" height="243" loading="lazy" decoding="async"></figure>
+<p>The bug is simple: the script calls <code>less</code> on an attacker-controlled path, and <code>less</code> lets you spawn a shell from inside the pager. A PATH hijack would not have worked here, because the <code>echo</code> branch only runs when the file does not exist, and the file always exists.</p>
+<figure class="writeup-image"><img src="assets/images/writeups/eid/63.png" alt="# EidGreetings System Log Maintenance and Review Script" width="938" height="407" loading="lazy" decoding="async"></figure>
+
+        </div>
+  </article>
+</body>
+</html>
